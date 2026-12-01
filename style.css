@@ -222,11 +222,11 @@ header>a{white-space:nowrap;font-family:"Fifties Movies","Helvetica Neue",Helvet
 /* the home page tiles never show a file name, even before their picture is uploaded */
 .split .ph.missing{color:transparent}
 
-/* ================= Film grain: a faint, slowly shifting grain over everything (no vignette) ================= */
-body::after{content:"";position:fixed;inset:-120px;pointer-events:none;z-index:9;opacity:.16;   /* grain strength: .08 (barely there) to .25 (strong) */
+/* ================= Film grain: a faint, slowly shifting grain on the dark background only (never on photos or videos) ================= */
+body::before{content:"";position:fixed;inset:-120px;pointer-events:none;z-index:-1;opacity:.16;   /* grain strength: .08 (barely there) to .25 (strong) */
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3 0 0 0 -1.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");background-size:220px 220px;animation:grain 1s steps(6) infinite;will-change:transform}
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-60px,40px)}40%{transform:translate(50px,-70px)}60%{transform:translate(-30px,-40px)}80%{transform:translate(70px,60px)}100%{transform:translate(0,0)}}
-@media(prefers-reduced-motion:reduce){html:not(.force-motion) body::after{animation:none}}
+@media(prefers-reduced-motion:reduce){html:not(.force-motion) body::before{animation:none}}
 
 /* ================= Experimental page: videos stacked, 16:9 ================= */
 .lab{display:grid;gap:2.5rem}
