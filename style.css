@@ -253,3 +253,9 @@ header nav[aria-label="Main"] a[aria-current="page"]{text-decoration:underline;t
 }
 
 header nav[aria-label="Main"] .nav-contact[aria-current="page"]{text-decoration:none}
+
+/* ================= Social icons (Instagram, YouTube): the same gray as the rest of the site ================= */
+.social{display:inline-flex;align-items:center;color:var(--muted);transition:color .2s ease}
+.social svg{width:18px;height:18px;display:block}
+.social:hover,.social:focus-visible{color:#fff}
+footer div,.info{align-items:center}
