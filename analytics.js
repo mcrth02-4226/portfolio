@@ -57,7 +57,6 @@
     else if (h.indexOf('instagram.com') > -1) window.track('instagram_click');
     else if (a.classList.contains('full')) window.track('image_link_click', { to: h });
     else if (a.closest('.cta')) window.track('cta_click', { page: location.pathname });
-    else if (a.closest('.pager')) window.track('pager_click', { to: h });
     else if (a.closest('nav')) window.track('nav_click', { to: h });
   });
 
