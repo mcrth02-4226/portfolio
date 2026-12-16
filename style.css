@@ -259,3 +259,14 @@ header nav[aria-label="Main"] .nav-contact[aria-current="page"]{text-decoration:
 .social svg{width:18px;height:18px;display:block}
 .social:hover,.social:focus-visible{color:#fff}
 footer div,.info{align-items:center}
+
+/* ================= "Coming soon" pages ================= */
+.soon{min-height:100svh;display:grid;place-content:center;justify-items:center;text-align:center;gap:.9rem;padding:6rem var(--pad)}
+.soon h1{font-size:clamp(2.2rem,8vw,5.5rem);font-weight:400;letter-spacing:-.02em;line-height:1}
+.soon p{color:var(--muted);font-size:1rem}
+.soon .pill{margin-top:1.2rem}
+
+/* ================= Preview mode badge (only you see it) ================= */
+.previewbadge{position:fixed;left:12px;bottom:12px;z-index:15;font-size:.72rem;padding:.35rem .75rem;border:1px solid #666;border-radius:999px;background:rgba(11,11,12,.92);color:#ddd}
+.previewbadge:hover{color:#fff;border-color:#fff}
+@media(max-width:700px){.previewbadge{bottom:calc(54px + 12px + env(safe-area-inset-bottom))}}

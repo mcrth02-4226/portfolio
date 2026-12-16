@@ -21,12 +21,13 @@
 
   // Not while previewing from a local folder or localhost (keeps your numbers clean),
   // and only after the page has finished loading so analytics never slow down the first view.
+  var PREVIEWING = /tst(\.html)?\/?$/.test(location.pathname) || (function () { try { return sessionStorage.getItem('ot-preview') === 'on'; } catch (e) { return false; } })();
   var LOCAL = location.protocol === 'file:' || /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname);
   function whenReady(fn) {
     function go() { if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 3000 }); else setTimeout(fn, 1500); }
     if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
   }
-  if (!LOCAL) whenReady(function () {
+  if (!LOCAL && !PREVIEWING) whenReady(function () {
     if (CF_TOKEN) {
       addScript('https://static.cloudflareinsights.com/beacon.min.js', { 'data-cf-beacon': JSON.stringify({ token: CF_TOKEN }) });
     }
@@ -44,7 +45,7 @@
   }
   // site.js calls this for events such as clip_play
   window.track = function (name, data) {
-    if (!UMAMI_ID || LOCAL) return;
+    if (!UMAMI_ID || LOCAL || PREVIEWING) return;
     if (window.umami && window.umami.track) send(name, data); else pending.push([name, data]);
   };
 

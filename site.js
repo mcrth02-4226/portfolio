@@ -27,6 +27,31 @@
   var FORCE_MOTION = forceMotion();
   if (FORCE_MOTION) document.documentElement.classList.add('force-motion');
 
+  /* ---------- preview mode: pages whose address ends in "tst" are your work in progress ----------
+     Visit /work/videotst (or /work/experimentaltst) and, for the rest of that browser tab, every link to Video or Lab
+     opens the preview version. Everyone else sees "Coming soon". Add ?preview=off to any address to leave. */
+  function previewOn() {
+    var onTstPage = /tst(\.html)?\/?$/.test(location.pathname);
+    try {
+      var m = /[?&]preview=(on|off)\b/.exec(location.search);
+      if (m && m[1] === 'off') sessionStorage.removeItem('ot-preview');
+      else if (onTstPage || (m && m[1] === 'on')) sessionStorage.setItem('ot-preview', 'on');
+      return sessionStorage.getItem('ot-preview') === 'on';
+    } catch (e) { return onTstPage; }
+  }
+  if (previewOn()) {
+    Array.prototype.forEach.call(document.querySelectorAll('a[href]'), function (a) {
+      var h = a.getAttribute('href'), m = /^((?:\.\.\/|[a-z]+\/)*)(video|experimental)\.html(#.*)?$/.exec(h);
+      if (m) a.setAttribute('href', m[1] + m[2] + 'tst.html' + (m[3] || ''));
+    });
+    var badge = document.createElement('a');
+    badge.className = 'previewbadge';
+    badge.textContent = 'Preview mode: exit';
+    badge.href = location.pathname.replace(/tst(\.html)?$/, function (x, h) { return h || ''; }) + '?preview=off';
+    badge.setAttribute('aria-label', 'Preview mode is on. Exit preview mode');
+    document.body.appendChild(badge);
+  }
+
   var root = document.documentElement.getAttribute('data-root') || '';
   var IMG = ['webp', 'jpg', 'jpeg', 'png', 'JPG', 'JPEG'];
   var VID = ['mp4', 'MP4', 'webm', 'mov', 'MOV'];
