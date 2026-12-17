@@ -5,14 +5,14 @@
 (function () {
   'use strict';
 
-  var CF_TOKEN = '';   // Cloudflare Web Analytics token, for example a32f0c...
-  var UMAMI_ID = '';   // Umami "Website ID", for example 1b2c3d4e-....
+  var CF_TOKEN = 'f97ecc3d107740519f2ab9146460162a';   // Cloudflare Web Analytics token
+  var UMAMI_ID = 'bc93d4d8-43db-4d26-b4b4-1f02a3494c1b';   // Umami "Website ID"
   var UMAMI_SRC = 'https://cloud.umami.is/script.js';
 
   var pending = [];
-  function addScript(src, attrs, onload) {
+  function addScript(src, attrs, onload, asModule) {
     var s = document.createElement('script');
-    s.defer = true;
+    if (asModule) s.type = 'module'; else s.defer = true;
     s.src = src;
     Object.keys(attrs).forEach(function (k) { s.setAttribute(k, attrs[k]); });
     if (onload) s.onload = onload;
@@ -29,7 +29,7 @@
   }
   if (!LOCAL && !PREVIEWING) whenReady(function () {
     if (CF_TOKEN) {
-      addScript('https://static.cloudflareinsights.com/beacon.min.js', { 'data-cf-beacon': JSON.stringify({ token: CF_TOKEN }) });
+      addScript('https://static.cloudflareinsights.com/beacon.min.js', { 'data-cf-beacon': JSON.stringify({ token: CF_TOKEN }) }, null, true);
     }
     if (UMAMI_ID) {
       addScript(UMAMI_SRC, { 'data-website-id': UMAMI_ID }, function () {
