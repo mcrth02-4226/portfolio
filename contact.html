@@ -22,7 +22,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" href="/images/icon-512.png" sizes="512x512">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=27">
+<link rel="stylesheet" href="style.css?v=28">
 <style>
 body{background:#000}
 main{min-height:100svh;display:grid;place-items:center;padding:6rem var(--pad) 4rem}
@@ -91,8 +91,12 @@ main{min-height:100svh;display:grid;place-items:center;padding:6rem var(--pad) 4
 .credits>:nth-child(4){animation-delay:.36s}
 .credits>:nth-child(5){animation-delay:.48s}
 @media(prefers-reduced-motion:reduce){html:not(.force-motion) .credits>*{animation:none}html:not(.force-motion) .mail{transition:none}}
+.briefbox summary{background:#fff;color:#000;border-color:#fff;font-weight:600;padding:.62rem 1.5rem;font-size:.85rem}
+.briefbox summary:hover{background:#c9c9cc;border-color:#c9c9cc;color:#000}
 </style>
 <script src="site.js?v=15" defer></script>
+<script src="hexagons.js?v=1" defer></script>
+<script src="extras.js?v=1" defer></script>
 <script src="analytics.js?v=12" defer></script>
 <script src="garden.js?v=3" defer></script>
 </head>
@@ -107,7 +111,7 @@ main{min-height:100svh;display:grid;place-items:center;padding:6rem var(--pad) 4
       <a href="work/photo.html">Photo</a>
       <a href="index.html#about">About</a>
       <a href="work/experimental.html">Lab</a>
-      <a class="nav-contact" href="contact.html" aria-current="page">Contact</a>
+      <a class="nav-contact" href="contact.html" aria-current="page"><span class="nc-long">Book a shoot</span><span class="nc-short">Contact</span></a>
     </nav>
   </div>
 </header>
@@ -243,6 +247,15 @@ main{min-height:100svh;display:grid;place-items:center;padding:6rem var(--pad) 4
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(copied, function () { fallback(text); });
     else fallback(text);
   });
+})();
+(function () {   // ?type=event|portrait|aerial|video opens the form with that kind of shoot already ticked
+  var m = /[?&]type=([a-z]+)/.exec(location.search);
+  var map = { event: 'Event photography', portrait: 'Portraits', aerial: 'Aerial / drone', video: 'Event video' };
+  var want = m && map[m[1]], box = document.getElementById('briefbox'), form = document.getElementById('brief');
+  if (!want || !box || !form) return;
+  [].forEach.call(form.querySelectorAll('.chips input'), function (i) { if (i.value === want) i.checked = true; });
+  form.dispatchEvent(new Event('change', { bubbles: true }));
+  box.open = true;
 })();
 </script>
 

@@ -24,7 +24,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" href="/images/icon-512.png" sizes="512x512">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<link rel="stylesheet" href="../style.css?v=27">
+<link rel="stylesheet" href="../style.css?v=28">
 <style>
 /* Event layout, kept here too so it works even if style.css is cached */
 .photos.ev{grid-template-columns:repeat(3,1fr)}
@@ -32,6 +32,8 @@
 .event{margin-bottom:2.5rem}
 </style>
 <script src="../site.js?v=15" defer></script>
+<script src="../hexagons.js?v=1" defer></script>
+<script src="../extras.js?v=1" defer></script>
 <script src="../lightbox.js?v=1" defer></script>
 <script src="../analytics.js?v=12" defer></script>
 </head>
@@ -46,7 +48,7 @@
       <a href="photo.html" aria-current="page">Photo</a>
       <a href="../index.html#about">About</a>
       <a href="experimental.html">Lab</a>
-      <a class="nav-contact" href="../contact.html">Contact</a>
+      <a class="nav-contact" href="../contact.html"><span class="nc-long">Book a shoot</span><span class="nc-short">Contact</span></a>
     </nav>
     <nav class="sections" aria-label="On this page">
       <a href="#event">Event</a>
@@ -89,7 +91,7 @@
       <div class="ph r45" data-slot="event-3-photo-2">event-3-photo-2</div>
       <div class="ph r45" data-slot="event-3-photo-3">event-3-photo-3</div>
     </div>
-    <div class="cap">Rap Battle</div>
+    <div class="cap has-cta"><span>Rap Battle</span><a href="../contact.html?type=event">Planning an event? Ask about my dates</a></div>
   </div>
   <!-- EVENT 4 (hidden for now). To show it again, remove the comment markers on the first and last lines of this block.
   <div class="event">
@@ -113,6 +115,7 @@
       <div class="ph r45" data-slot="portrait-5">portrait-5</div>
       <div class="ph r45" data-slot="portrait-6">portrait-6</div>
   </div>
+  <div class="cap has-cta"><span></span><a href="../contact.html?type=portrait">Book a portrait</a></div>
 
   <!-- AERIAL: the 360 first, then aerial-1 to aerial-6 -->
   <h2 class="label" id="aerial">Aerial</h2>
@@ -127,6 +130,7 @@
       <div class="ph r45" data-slot="aerial-5">aerial-5</div>
       <div class="ph r45" data-slot="aerial-6">aerial-6</div>
   </div>
+  <div class="cap has-cta"><span></span><a href="../contact.html?type=aerial">Need aerial shots?</a></div>
 </main>
 
 <section class="cta" aria-label="Get in touch">

@@ -5,11 +5,12 @@
   var SEL = '.photos img', list = [], i = 0, token = 0, full = {}, opener, startX = null, swiped = false;
 
   var css = document.createElement('style');
-  css.textContent = SEL + '{cursor:zoom-in}' +
+  css.textContent = 
     '.lb{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;color:#ededee;overflow:hidden;touch-action:pinch-zoom}' +
     '.lb::backdrop{background:#000}' +
     '.lb img{position:absolute;left:0;top:56px;width:100%;height:calc(100% - 112px);object-fit:contain}' +
     '.lb button{position:absolute;width:48px;height:48px;background:none;border:0;color:inherit;font:300 1.8rem/1 sans-serif;cursor:pointer}' +
+    '.lb .bk{position:absolute;top:0;left:0;height:56px;padding:0 18px;display:flex;align-items:center;font-size:.85rem;color:#ededee;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em;opacity:.85}.lb .bk:hover,.lb .bk:focus-visible{opacity:1}' +
     '.lb .x{top:4px;right:4px}.lb .p{bottom:4px;left:calc(50% - 90px)}.lb .n{bottom:4px;right:calc(50% - 90px)}' +
     '.lb span{position:absolute;bottom:20px;left:0;right:0;text-align:center;font-size:.75rem;color:#8d8d92;pointer-events:none}' +
     'html.lb-open{overflow:hidden}';
@@ -18,7 +19,7 @@
   var box = document.createElement('dialog');
   box.className = 'lb';
   box.setAttribute('aria-label', 'Photo viewer');
-  box.innerHTML = '<img alt=""><span></span><button class="x" aria-label="Close">×</button>' +
+  box.innerHTML = '<img alt=""><span></span><a class="bk" href="#">Book a shoot</a><button class="x" aria-label="Close">×</button>' +
     '<button class="p" aria-label="Previous photo">‹</button><button class="n" aria-label="Next photo">›</button>';
   document.body.appendChild(box);
   var big = box.querySelector('img'), count = box.querySelector('span');
@@ -39,6 +40,7 @@
     i = (k + list.length) % list.length;
     var item = list[i], mine = ++token, root = document.documentElement.getAttribute('data-root') || '';
     var base = root + 'images/' + item.name;
+    box.querySelector('.bk').href = root + 'contact.html?type=' + (/^portrait/.test(item.name) ? 'portrait' : /^aerial/.test(item.name) ? 'aerial' : 'event');
     count.textContent = (i + 1) + ' / ' + list.length;
     big.removeAttribute('src');
     big.alt = item.alt || item.name.replace(/-/g, ' ');
@@ -83,6 +85,7 @@
   });
   box.addEventListener('click', function (e) {
     if (swiped) { swiped = false; return; }
+    if (e.target.closest('a')) { if (window.track) window.track('lightbox_book'); return; }
     var b = e.target.closest('button');
     if (b) { if (b.className === 'x') close(); else show(i + (b.className === 'n' ? 1 : -1)); return; }
     // a click on the black area around the photo closes it
