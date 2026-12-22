@@ -50,6 +50,7 @@ function HexBackground(options) {
     uniform vec2 res, mouse, grid, origin;
     uniform float time, size, scroll, shift;    // scroll = page position of the canvas top; shift = hexagon rows above it
     uniform float vh;                           // viewport height in canvas pixels
+    uniform float plain;                        // 1 = no hexagons, just black with light leaks
     uniform vec2 par;                           // where the mouse is, -0.5 to 0.5, heavily eased
     uniform vec3 c1, c2, c3, base;
     const vec2 s = vec2(1., 1.7320508);
@@ -98,6 +99,11 @@ function HexBackground(options) {
 
     void main() {
       vec2 p = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y);
+      if (plain > .5) {
+        vec3 flat_ = base + leaks(vec2(p.x, p.y + scroll) / vh) * (1. - base);
+        gl_FragColor = vec4(flat_ + (hash(gl_FragCoord.xy) - .5) / 90., 1.);
+        return;
+      }
       vec2 anchor = vec2(res.x * .5, 0.);
       vec2 q = (p + vec2(0., scroll) - anchor) / size;
 
@@ -175,7 +181,7 @@ function HexBackground(options) {
     for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
     for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
     u = {};
-    for (const n of ["res", "mouse", "grid", "origin", "time", "size", "scroll", "shift", "vh", "par", "c1", "c2", "c3", "base"]) u[n] = gl.getUniformLocation(prog, n);
+    for (const n of ["res", "mouse", "grid", "origin", "time", "size", "scroll", "shift", "vh", "par", "plain", "c1", "c2", "c3", "base"]) u[n] = gl.getUniformLocation(prog, n);
   }
 
   // The canvas is taller than the screen and scrolls natively with the page. It is only moved
@@ -252,7 +258,7 @@ function HexBackground(options) {
     gl.uniform2f(u.mouse, mouse.x * dpr, mouse.y * dpr);
     gl.uniform2f(u.grid, cols, rows); gl.uniform2f(u.origin, ox, 2);
     gl.uniform1f(u.scroll, top * dpr); gl.uniform1f(u.shift, off); gl.uniform1f(u.vh, V * dpr);
-    gl.uniform2f(u.par, par.x, par.y);
+    gl.uniform2f(u.par, par.x, par.y); gl.uniform1f(u.plain, o.plain ? 1 : 0);
     gl.uniform1f(u.time, clock); gl.uniform1f(u.size, o.size * dpr);
     gl.uniform3fv(u.c1, rgb(o.colors[0])); gl.uniform3fv(u.c2, rgb(o.colors[1])); gl.uniform3fv(u.c3, rgb(o.colors[2]));
     gl.uniform3fv(u.base, rgb(o.background));

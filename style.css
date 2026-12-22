@@ -277,12 +277,12 @@ footer div,.info{align-items:center}
 
 /* ================= Photos: they shrink very slightly under the cursor ================= */
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
-  .photos img.reveal,.tile img.reveal,.me img.reveal{transition:opacity .6s ease,transform 1.2s cubic-bezier(.22,.61,.36,1)}
-  .photos img:hover,.tile img:hover,.me img:hover{transform:scale(.985)}
+  .photos img.reveal,.tile img.reveal{transition:opacity .6s ease,transform 1.2s cubic-bezier(.22,.61,.36,1)}
+  .photos img:hover,.tile img:hover{transform:scale(.985)}
 }
 @media(hover:hover) and (prefers-reduced-motion:reduce){
-  html.force-motion .photos img.reveal,html.force-motion .tile img.reveal,html.force-motion .me img.reveal{transition:opacity .6s ease,transform 1.2s cubic-bezier(.22,.61,.36,1)}
-  html.force-motion .photos img:hover,html.force-motion .tile img:hover,html.force-motion .me img:hover{transform:scale(.985)}
+  html.force-motion .photos img.reveal,html.force-motion .tile img.reveal{transition:opacity .6s ease,transform 1.2s cubic-bezier(.22,.61,.36,1)}
+  html.force-motion .photos img:hover,html.force-motion .tile img:hover{transform:scale(.985)}
 }
 
 /* ================= Small calls to action ================= */
@@ -294,7 +294,28 @@ footer div,.info{align-items:center}
 @media(max-width:700px){.heroline{position:static;max-width:none;text-align:left;padding:.9rem var(--pad) 0;text-shadow:none;color:var(--muted)}}
 
 /* ================= Behind the photos: the old black grain, so no hexagons show when a photo shrinks ================= */
-.photos,.split .tile,.about .me{background-color:var(--night);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3 0 0 0 -1.6'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url%28%23n%29' opacity='.16'/%3E%3C/svg%3E");background-size:220px 220px}
+.photos,.split .tile{background-color:var(--night);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3 0 0 0 -1.6'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url%28%23n%29' opacity='.16'/%3E%3C/svg%3E");background-size:220px 220px}
 
 /* ================= Hard stop at the top (extras.js adds .hardtop everywhere except near the bottom) ================= */
 html.hardtop,html.hardtop body{overscroll-behavior-y:none}
+
+/* ================= Home and contact: the old grainy black (the light leaks come from hexagons.js) ================= */
+html[data-bg="plain"] body::before{opacity:1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3 0 0 0 -1.6'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url%28%23n%29' opacity='.16'/%3E%3C/svg%3E");background-size:220px 220px}
+
+/* ================= About: white text, and the photo melts into the background ================= */
+.about .small,.about .small p{color:#fff}
+.about{grid-template-columns:1fr clamp(170px,44vw,720px);padding-right:0}
+.about .me img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%,#000 80%,transparent),linear-gradient(transparent,#000 22%,#000 68%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 34%,#000 80%,transparent),linear-gradient(transparent,#000 22%,#000 68%,transparent);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+
+/* ================= Slide up into view (extras.js adds and removes these classes) ================= */
+.rise.rise{opacity:0;translate:0 34px}
+.rise.rise.in-view{opacity:1;translate:0 0;transition:opacity .9s ease var(--d,0ms),translate 1.1s cubic-bezier(.19,1,.22,1) var(--d,0ms),transform 1.2s cubic-bezier(.22,.61,.36,1)}
+@media(max-width:700px){
+  .about{grid-template-columns:1fr;padding-left:0;row-gap:0}
+  .about .me{order:-1}
+  .about .small{padding:0 var(--pad);margin-top:-2.5rem;position:relative}
+  .about .me img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 16%,#000 62%,transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 16%,#000 62%,transparent)}
+}

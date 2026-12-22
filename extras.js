@@ -8,14 +8,14 @@ var AVAILABLE_FOR_WORK = true;     // set to false and the home page stops sayin
 
 (function () {
   // ---------- 1. hexagon background ----------
-  var hex;
+  var hex, plain = document.documentElement.getAttribute("data-bg") === "plain";   // home and contact: no hexagons
   function look() {
     var w = window.innerWidth, size = w < 560 ? 20 : w < 1100 ? 26 : 32;   // tiny hexagons; smaller screens get smaller ones
     return { size: size, reach: Math.round(110 / size * 10) / 10 };         // the glow around the cursor is about 110 px wide everywhere
   }
   if (typeof HexBackground === "function") {
     try {
-      hex = HexBackground(Object.assign({ colors: ["#4fb7a6", "#6a5bc0", "#c07aa4"], background: "#070914" }, look()));
+      hex = HexBackground(Object.assign({ colors: ["#4fb7a6", "#6a5bc0", "#c07aa4"], background: plain ? "#0b0b0c" : "#070914", plain: plain }, look()));
     } catch (e) { /* plain background colour stays */ }
   }
   var timer;
@@ -56,4 +56,34 @@ var AVAILABLE_FOR_WORK = true;     // set to false and the home page stops sayin
 
   // ---------- 4. availability ----------
   if (!AVAILABLE_FOR_WORK) [].forEach.call(document.querySelectorAll(".avail"), function (el) { el.remove(); });
+})();
+
+// ---------- things slide up softly as they come into view ----------
+(function () {
+  var root = document.documentElement;
+  if (!window.IntersectionObserver) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches && !root.classList.contains("force-motion")) return;
+  var SEL = "main h1, main h2, main p, .cap, .photos img, .tile img, .me img, .cta > *, .soon > *, .credits > *, footer p, footer a";
+  var io = new IntersectionObserver(function (entries) {
+    var n = 0;
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      var el = en.target, delay = Math.min(n++, 4) * 110;      // neighbours follow one another
+      io.unobserve(el);
+      el.style.setProperty("--d", delay + "ms");
+      el.classList.add("in-view");
+      setTimeout(function () { el.classList.remove("rise", "in-view"); }, delay + 1300);
+    });
+  });
+  var seen = new WeakSet();
+  function scan() {
+    [].forEach.call(document.querySelectorAll(SEL), function (el) {
+      if (seen.has(el)) return;
+      seen.add(el);
+      el.classList.add("rise");
+      io.observe(el);
+    });
+  }
+  scan();
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });   // photos arrive as they load
 })();
