@@ -22,7 +22,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" href="/images/icon-512.png" sizes="512x512">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=33">
+<link rel="stylesheet" href="style.css?v=34">
 <style>
 body{background:#000}
 main{min-height:100svh;display:grid;place-items:center;padding:6rem var(--pad) 4rem}
@@ -93,14 +93,12 @@ main{min-height:100svh;display:grid;place-items:center;padding:6rem var(--pad) 4
 @media(prefers-reduced-motion:reduce){html:not(.force-motion) .credits>*{animation:none}html:not(.force-motion) .mail{transition:none}}
 .briefbox summary{background:#fff;color:#000;border-color:#fff;font-weight:600;padding:.62rem 1.5rem;font-size:.85rem}
 .briefbox summary:hover{background:#c9c9cc;border-color:#c9c9cc;color:#000}
-/* form open: start the page high enough that the email can sit near the middle (also covers ?type= links) */
-main:has(#briefbox[open]){align-items:start;padding-top:max(6rem,calc(50svh - 6rem))}
 </style>
 <script src="site.js?v=15" defer></script>
 <script src="hexagons.js?v=4" defer></script>
 <script src="extras.js?v=5" defer></script>
 <script src="analytics.js?v=12" defer></script>
-<script src="garden.js?v=4" defer></script>
+<script src="garden.js?v=3" defer></script>
 </head>
 <body>
 <a class="skip" href="#top">Skip to content</a>
@@ -223,18 +221,9 @@ main:has(#briefbox[open]){align-items:start;padding-top:max(6rem,calc(50svh - 6r
   }
   function href(m) { return 'mailto:' + TO + '?subject=' + encodeURIComponent(m.subject) + '&body=' + encodeURIComponent(m.body); }
   function refresh() { var h = href(build()); send.href = h; mail.href = h; }
-  var box = document.getElementById('briefbox'), main = document.getElementById('top');
-  // opening the form must not move the email up: hold it where it was, so you can scroll back to it
-  function hold() {
-    main.style.paddingTop = (mail.getBoundingClientRect().top + window.scrollY) + 'px';
-    main.style.alignItems = 'start';
-  }
-  box.querySelector('summary').addEventListener('click', function () { if (!box.open) hold(); });
-  window.addEventListener('resize', function () {                      // screen size changed: go back to the CSS rule
-    main.style.paddingTop = main.style.alignItems = '';
-  });
+  var box = document.getElementById('briefbox');
   box.addEventListener('toggle', function () {
-    if (!box.open) { main.style.paddingTop = main.style.alignItems = ''; return; }
+    if (!box.open) return;
     if (window.track) window.track('brief_open');
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]motion=on\b/.test(location.search);
     setTimeout(function () { box.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); }, 60);
