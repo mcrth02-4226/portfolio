@@ -1,5 +1,5 @@
 /* Small site-wide extras:
-   1. the hexagon background (tiny hexagons, sized to the screen)
+   1. the film background: black, grain and warm light leaks (film.js)
    2. the "Book a shoot" button in the menu turns solid once you scroll past the opening photo
    3. a hard stop at the very top of the page (the bottom still bounces)
    4. the "Available for events" line on the home page */
@@ -8,22 +8,10 @@ var SHOW_VIDEO_ON_HOME = false;    // set to true when the video section is read
 var AVAILABLE_FOR_WORK = true;     // set to false and the home page stops saying "Available for events."
 
 (function () {
-  // ---------- 1. hexagon background ----------
-  var hex, plain = document.documentElement.getAttribute("data-bg") === "plain";   // home and contact: no hexagons
-  function look() {
-    var w = window.innerWidth, size = w < 560 ? 20 : w < 1100 ? 26 : 32;   // tiny hexagons; smaller screens get smaller ones
-    return { size: size, reach: Math.round(110 / size * 10) / 10 };         // the glow around the cursor is about 110 px wide everywhere
+  // ---------- 1. film background ----------
+  if (typeof FilmBackground === "function") {
+    try { FilmBackground(); } catch (e) { /* the plain black from style.css stays */ }
   }
-  if (typeof HexBackground === "function") {
-    try {
-      hex = HexBackground(Object.assign({ colors: ["#4fb7a6", "#6a5bc0", "#c07aa4"], background: plain ? "#0b0b0c" : "#070914", plain: plain }, look()));
-    } catch (e) { /* plain background colour stays */ }
-  }
-  var timer;
-  window.addEventListener("resize", function () {
-    clearTimeout(timer);
-    timer = setTimeout(function () { if (hex) hex.set(look()); }, 150);
-  });
 
   // ---------- 2. menu button turns solid after the opening photo ----------
   var btn = document.querySelector(".nav-contact");
@@ -71,7 +59,7 @@ var AVAILABLE_FOR_WORK = true;     // set to false and the home page stops sayin
   var root = document.documentElement;
   if (!window.IntersectionObserver) return;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches && !root.classList.contains("force-motion")) return;
-  var SEL = "main h1, main h2, main p, .cap, .tile img, .me img, .cta > *, .bio .pill, .soon > *, .credits > *, footer p, footer a";
+  var SEL = "main h1, main h2:not(.label), main p, .cap, .tile img, .me img, .cta > *, .bio .pill, .soon > *, .credits > *, footer p, footer a";
   var io = new IntersectionObserver(function (entries) {
     var n = 0;
     entries.forEach(function (en) {

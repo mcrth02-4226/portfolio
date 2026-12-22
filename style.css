@@ -1,5 +1,5 @@
 @font-face{font-family:"Fifties Movies";src:url("fonts/Fifties_Movies.woff") format("woff"),url("fonts/Fifties_Movies.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
-:root{--night:#0b0b0c;--panel:#161617;--edge:#2a2a2c;--text:#ededee;--muted:#8d8d92;--pad:1.25rem}
+:root{--night:#0b0b0c;--panel:#161617;--edge:#2a2a2c;--text:#ededee;--muted:#a6a6ab;--pad:1.25rem}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
 body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;background:var(--night);color:var(--text);font-size:.82rem;line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -132,9 +132,6 @@ header a::before{content:"";position:absolute;inset:-9px -6px}  /* bigger tap ar
 .nav-contact:hover,.nav-contact:focus-visible{text-shadow:none}
 .hnav{display:flex;flex-direction:column;align-items:flex-end;gap:.75rem}
 .hnav nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.35rem 1.1rem}
-.hnav nav.sections{flex-direction:column;flex-wrap:nowrap;align-items:flex-end;gap:.45rem;font-size:1em}
-.hnav nav.sections a{opacity:.85}
-.hnav nav.sections a:hover,.hnav nav.sections a:focus-visible{opacity:1}
 
 /* ================= Home: Video and Photo side by side ================= */
 .split{display:grid;grid-template-columns:1fr 1fr;gap:2px}
@@ -162,14 +159,22 @@ footer.pagefoot{display:block;padding:3rem var(--pad) var(--pad)}
 .info a::before{content:"";position:absolute;inset:-9px -6px}
 @media(max-width:480px){.pill{padding:.5rem .7rem}}
 
-/* ================= Section menu: centred on the right edge, current section stays bright ================= */
-.hnav nav.sections a{opacity:.6;padding-right:.75rem;border-right:2px solid transparent;
-  transition:opacity .3s ease,border-color .3s ease}
-.hnav nav.sections a.is-current{opacity:1;border-right-color:#fff}
-@media(min-width:700px){
-  .hnav nav.sections{position:fixed;right:var(--pad);top:50%;transform:translateY(-50%);gap:.8rem}
-}
+/* ================= Section menu (Event / Portrait / Aerial): a dark pill at the top, readable over any photo.
+   Wide screens: in the middle of the top line. Phones: top right, opposite the name ================= */
+.hnav nav.sections{position:fixed;top:.8rem;left:50%;transform:translateX(-50%);flex-wrap:nowrap;gap:0;padding:3px;border-radius:999px;
+  background:rgba(11,11,12,.74);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);pointer-events:auto}
+.hnav nav.sections a{padding:.36rem .9rem;border-radius:999px;color:#d6d6d9;text-shadow:none;transition:background .3s ease,color .3s ease}
+.hnav nav.sections a::before{inset:-8px 0}
+.hnav nav.sections a:hover,.hnav nav.sections a:focus-visible{color:#fff}
+.hnav nav.sections a.is-current{background:rgba(255,255,255,.2);color:#fff}
+#portrait,#aerial{scroll-margin-top:.75rem}
+@media(min-width:701px) and (max-width:1000px){.hnav nav.sections{top:3.3rem}#portrait,#aerial{scroll-margin-top:3rem}}
+@media(max-width:700px){.hnav nav.sections{left:auto;right:10px;top:8px;transform:none}.hnav nav.sections a{padding:.4rem .8rem}}
 @media(prefers-reduced-motion:reduce){html:not(.force-motion) .hnav nav.sections a{transition:none}}
+
+/* a soft shadow behind the top line, so the name and the menu stay readable over bright photos */
+header::before{content:"";position:absolute;inset:0 0 auto;height:6.5rem;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.62),rgba(0,0,0,.34) 45%,transparent)}
 
 /* File names stay hidden while images are being looked up and loaded.
    A name only appears for a box whose file has not been uploaded yet. */
@@ -222,9 +227,10 @@ header>a{white-space:nowrap;font-family:"Fifties Movies","Helvetica Neue",Helvet
 /* the home page tiles never show a file name, even before their picture is uploaded */
 .split .ph.missing{color:transparent}
 
-/* ================= Background: hexagons.js draws the hexagons behind everything; this is the fine film grain on top (never over photos or videos) ================= */
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.1;   /* grain strength: .05 (barely there) to .2 (strong) */
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.6 0 0 0 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");background-size:300px 300px}
+/* ================= Background: film.js draws black film with grain and warm light leaks behind everything.
+   Until it has started (or if it cannot), this still grain is shown instead ================= */
+canvas.film{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-2;pointer-events:none;display:block;background:var(--night)}
+html:not(.has-film) body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3 0 0 0 -1.6'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url%28%23n%29' opacity='.16'/%3E%3C/svg%3E");background-size:220px 220px}
 
 /* ================= Experimental page: videos stacked, 16:9 ================= */
 .lab{display:grid;gap:2.5rem}
@@ -263,6 +269,16 @@ footer div,.info{align-items:center}
 .soon h1{font-size:clamp(2.2rem,8vw,5.5rem);font-weight:400;letter-spacing:-.02em;line-height:1}
 .soon p{color:var(--muted);font-size:1rem}
 .soon .pill{margin-top:1.2rem}
+/* Video page: two event films to watch until the page is ready */
+.soon .lead{max-width:30em;text-wrap:balance}
+.films{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;width:min(100%,60rem);margin-top:1.8rem;text-align:left}
+.films a{display:block}
+.films a:hover{color:inherit}
+.films .shot{position:relative;display:block;overflow:hidden;background:#000}
+.films img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;transition:opacity .4s ease}
+.films a:hover img{opacity:.8}
+.films .evcap{margin-top:.7rem}
+@media(max-width:700px){.films{grid-template-columns:1fr;gap:1.8rem}.soon:has(.films){padding-top:5.5rem;padding-bottom:3rem}}
 
 /* ================= Preview mode badge (only you see it) ================= */
 .previewbadge{position:fixed;left:12px;bottom:12px;z-index:15;font-size:.72rem;padding:.35rem .75rem;border:1px solid #666;border-radius:999px;background:rgba(11,11,12,.92);color:#ddd}
@@ -287,20 +303,27 @@ footer div,.info{align-items:center}
 
 /* ================= Small calls to action ================= */
 .cap.has-cta{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
-.cap.has-cta a{color:var(--muted);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em;text-decoration-color:#4a4a50;transition:color .3s ease,text-decoration-color .3s ease;text-align:right}
-.cap.has-cta a:hover,.cap.has-cta a:focus-visible{color:var(--text);text-decoration-color:var(--text)}
+.cap.has-cta a{color:var(--text);font-size:.95rem;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em;text-decoration-color:#8d8d92;transition:color .3s ease,text-decoration-color .3s ease;text-align:right}
+.cap.has-cta a:hover,.cap.has-cta a:focus-visible{color:#fff;text-decoration-color:#fff}
+.cta .pill{background:#fff;color:#000;border-color:#fff;font-weight:600;font-size:1rem;padding:.8rem 2.2rem}
+.cta .pill:hover,.cta .pill:focus-visible{background:#c9c9cc;border-color:#c9c9cc;color:#000}
+
+/* event captions: name, then place, year and what I did */
+.evcap{display:grid;gap:.15rem;font-size:.9rem;color:var(--muted)}
+.evcap b{font-weight:500;font-size:1.1rem;color:var(--text)}
+.evcap a,.cap.has-cta .evcap a{font-size:inherit;color:var(--text);text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em;text-decoration-color:#8d8d92}
+.evcap a:hover,.evcap a:focus-visible{color:#fff;text-decoration-color:#fff}
+.event .cap{margin-top:.8rem}
+@media(max-width:700px){.event .cap.has-cta{flex-direction:column;gap:.9rem}.event .cap.has-cta>a{text-align:left}}
 .split{position:relative}
 .heroline{position:absolute;right:var(--pad);bottom:var(--pad);z-index:2;max-width:20em;text-align:right;font-size:.78rem;line-height:1.45;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.5)}
 @media(max-width:700px){.heroline{position:static;max-width:none;text-align:left;padding:.9rem var(--pad) 0;text-shadow:none;color:var(--muted)}}
 
-/* ================= Behind the photos: the old black grain, so no hexagons show when a photo shrinks ================= */
-.photos,.split .tile{background-color:var(--night);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3 0 0 0 -1.6'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url%28%23n%29' opacity='.16'/%3E%3C/svg%3E");background-size:220px 220px}
+/* ================= Behind the photos: plain black, so the light leaks do not show in the gaps ================= */
+.photos,.split .tile{background:var(--night)}
 
 /* ================= Hard stop at the top (extras.js adds .hardtop everywhere except near the bottom) ================= */
 html.hardtop,html.hardtop body{overscroll-behavior-y:none}
-
-/* ================= Home and contact: the old grainy black (the light leaks come from hexagons.js) ================= */
-html[data-bg="plain"] body::before{opacity:1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3 0 0 0 -1.6'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url%28%23n%29' opacity='.16'/%3E%3C/svg%3E");background-size:220px 220px}
 
 /* ================= About: white text, and the photo melts into the background ================= */
 .about .small,.about .small p{color:#fff}
@@ -339,14 +362,18 @@ html:not(.with-video) .split .tile img:hover{transform:none}
 .about .bio .pill{display:inline-block;margin-top:1rem;background:#fff;color:#000;border-color:#fff;font-weight:600;padding:.85rem 2.4rem;text-shadow:none}
 .about .bio .pill:hover{background:#c9c9cc;border-color:#c9c9cc}
 @media(max-width:700px){.about{padding-top:2rem}.about .small.bio{padding:0 var(--pad)}}
-html:not(.with-video) .split .tile .cap{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.6)}
 
-/* ================= Home without video: the photo is labelled "Work" (with video it says Video / Photo as before) ================= */
-html:not(.with-video) .split .tile::after{content:"Work"}
-html:not(.with-video) .split .tile .cap{font-size:0}
-html:not(.with-video) .split .tile .cap::after{content:"Work";font-size:1rem}
-@media(hover:hover){.split .heroline{transition:opacity .8s ease-in-out}
-  html:not(.with-video) .split:has(.tile:hover) .heroline{opacity:0}}
+/* ================= Home without video: what I do, then a clear button. The photo itself is never covered
+   (with video it says Video / Photo as before) ================= */
+@media(hover:hover){.split .heroline{transition:opacity .8s ease-in-out}}
+html:not(.with-video) .split .tile::after{content:"";background:linear-gradient(transparent 52%,rgba(0,0,0,.62));opacity:1}
+html:not(.with-video) .split .tile .cap{opacity:1;z-index:1;font-size:0;background:#fff;border-radius:999px;padding:.8rem 1.7rem;transition:background .3s ease}
+html:not(.with-video) .split .tile .cap::after{content:"See my photos";font-size:1rem;font-weight:600;line-height:1.2;color:#000}
+html:not(.with-video) .split .tile:hover .cap{background:#c9c9cc}
+html:not(.with-video) .heroline{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(var(--pad) + 4rem);padding:0;max-width:11em;text-align:left;
+  color:#fff;font-size:clamp(1.45rem,1.8vw,2rem);font-weight:500;letter-spacing:-.015em;line-height:1.2;text-shadow:0 1px 14px rgba(0,0,0,.6)}
+html:not(.with-video) .heroline .avail{display:block}
+@media(max-width:700px){html:not(.with-video) .heroline{max-width:none}}
 
 /* ================= Photo rows slide up as one (extras.js adds .rows and .shown) ================= */
 html.rows .photos>.ph:not(.missing){opacity:0}
