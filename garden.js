@@ -246,6 +246,9 @@
   mail.addEventListener('mouseleave', stop);
   mail.addEventListener('focus', start);
   mail.addEventListener('blur', stop);
+  window.addEventListener('scroll', function () {   // the canvases stay put on screen, so follow the email as it scrolls
+    if (T > 0) { build(); draw(performance.now()); }
+  }, { passive: true });
   var rt;
   window.addEventListener('resize', function () {
     clearTimeout(rt);
