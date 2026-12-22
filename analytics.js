@@ -9,6 +9,13 @@
   var UMAMI_ID = 'bc93d4d8-43db-4d26-b4b4-1f02a3494c1b';   // Umami "Website ID"
   var UMAMI_SRC = 'https://cloud.umami.is/script.js';
 
+  // Open the site once with ?stats=off on your own phone and computer: Umami then stops counting your visits there (?stats=on undoes it)
+  try {
+    var own = /[?&]stats=(on|off)\b/.exec(location.search);
+    if (own && own[1] === 'off') localStorage.setItem('umami.disabled', '1');
+    if (own && own[1] === 'on') localStorage.removeItem('umami.disabled');
+  } catch (e) {}
+
   var pending = [];
   function addScript(src, attrs, onload, asModule) {
     var s = document.createElement('script');

@@ -4,27 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Otamo Tipa | Contact</title>
-<meta name="description" content="Contact Otamo Tipa, videographer and photographer.">
+<meta name="description" content="Book Otamo Tipa for event photos and film, portraits or aerial shots in Helsinki. Finnish, English or German.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Otamo Tipa">
 <meta property="og:title" content="Otamo Tipa | Contact">
 <meta property="og:description" content="Otamo Tipa (Otamitto) is a Helsinki-based photographer, filmmaker and cinematographer. Event photography and video, portraits, aerial and short-form work.">
 <meta property="og:url" content="https://www.otamotipa.com/contact">
-<meta property="og:image" content="https://www.otamotipa.com/images/event-1-wide.webp">
+<meta property="og:image" content="https://www.otamotipa.com/images/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Otamo Tipa, videography and photography">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Otamo Tipa | Contact">
 <meta name="twitter:description" content="Otamo Tipa (Otamitto) is a Helsinki-based photographer, filmmaker and cinematographer. Event photography and video, portraits, aerial and short-form work.">
-<meta name="twitter:image" content="https://www.otamotipa.com/images/event-1-wide.webp">
+<meta name="twitter:image" content="https://www.otamotipa.com/images/share.jpg">
 <link rel="canonical" href="https://www.otamotipa.com/contact">
 <meta name="theme-color" content="#0b0b0c">
 <link rel="preload" href="fonts/Fifties_Movies.woff" as="font" type="font/woff" crossorigin>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" href="/images/icon-512.png" sizes="512x512">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=35">
+<link rel="stylesheet" href="style.css?v=39">
 <style>
 body{background:#000}
+@media(min-width:701px){header::before{display:none}}      /* nothing bright passes under the menu here */
 main{min-height:100svh;display:grid;place-items:center;padding:6rem var(--pad) 4rem}
 .credits{width:100%;max-width:60rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1.6rem}
 
@@ -79,10 +82,12 @@ main{min-height:100svh;display:grid;place-items:center;padding:6rem var(--pad) 4
 .brief input[type=text],.brief textarea{width:100%;box-sizing:border-box;background:transparent;border:0;border-bottom:1px solid #3a3a3d;border-radius:0;color:#fff;font:inherit;font-size:.9rem;padding:.45rem 0}
 .brief textarea{resize:vertical;min-height:2.6rem}
 .brief input[type=text]:focus,.brief textarea:focus{border-bottom-color:#fff}
-.brief ::placeholder{color:#6d6d72}
+.brief ::placeholder{color:#93939a;opacity:1}
+@media(max-width:700px),(pointer:coarse){.brief input[type=text],.brief textarea{font-size:16px}}   /* smaller text makes iPhones zoom in when you tap a field */
 .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin-top:.3rem}
 .send{display:inline-block;background:#fff;color:#000;border-radius:999px;padding:.6rem 1.5rem;font-weight:600;font-size:.85rem}
 .send:hover,.send:focus-visible{background:#c9c9cc;color:#000}
+.webmail{max-width:none}.webmail a{color:#ededee;text-decoration:underline;text-underline-offset:.3em;display:inline-block;padding:.3rem 0}
 @media(max-width:560px){.fields{grid-template-columns:1fr}}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .credits>*{animation:rise .8s ease both}
@@ -94,10 +99,10 @@ main{min-height:100svh;display:grid;place-items:center;padding:6rem var(--pad) 4
 .briefbox summary{background:#fff;color:#000;border-color:#fff;font-weight:600;padding:.62rem 1.5rem;font-size:.85rem}
 .briefbox summary:hover{background:#c9c9cc;border-color:#c9c9cc;color:#000}
 </style>
-<script src="site.js?v=15" defer></script>
-<script src="film.js?v=1" defer></script>
+<script src="site.js?v=18" defer></script>
+<script src="film.js?v=2" defer></script>
 <script src="extras.js?v=6" defer></script>
-<script src="analytics.js?v=12" defer></script>
+<script src="analytics.js?v=13" defer></script>
 <script src="garden.js?v=3" defer></script>
 </head>
 <body>
@@ -148,6 +153,7 @@ main{min-height:100svh;display:grid;place-items:center;padding:6rem var(--pad) 4
         <a class="send" id="send" href="mailto:otamitto.media@gmail.com">Open email</a>
         <button type="button" class="copy" id="copymsg">Copy message</button>
       </div>
+      <p class="note webmail">No email app? Write it in <a id="gmail" href="https://mail.google.com/mail/?view=cm&amp;to=otamitto.media@gmail.com" target="_blank" rel="noopener">Gmail</a> or <a id="outlook" href="https://outlook.live.com/mail/0/deeplink/compose?to=otamitto.media@gmail.com" target="_blank" rel="noopener">Outlook</a>.</p>
     </form>
     </details>
 
@@ -220,7 +226,12 @@ main{min-height:100svh;display:grid;place-items:center;padding:6rem var(--pad) 4
     return { subject: 'Booking enquiry' + (needs.length ? ': ' + needs.join(', ') : ''), body: lines.join('\n') };
   }
   function href(m) { return 'mailto:' + TO + '?subject=' + encodeURIComponent(m.subject) + '&body=' + encodeURIComponent(m.body); }
-  function refresh() { var h = href(build()); send.href = h; mail.href = h; }
+  function refresh() {
+    var m = build(), h = href(m), s = encodeURIComponent(m.subject), b = encodeURIComponent(m.body);
+    send.href = h; mail.href = h;
+    document.getElementById('gmail').href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + TO + '&su=' + s + '&body=' + b;
+    document.getElementById('outlook').href = 'https://outlook.live.com/mail/0/deeplink/compose?to=' + TO + '&subject=' + s + '&body=' + b;
+  }
   var box = document.getElementById('briefbox');
   box.addEventListener('toggle', function () {
     if (!box.open) return;

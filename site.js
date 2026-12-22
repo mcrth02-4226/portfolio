@@ -89,7 +89,7 @@
     if (!active && !queue.length && done > 0) startFrames();   // the first photos are in: now the 360 view can load
   }
 
-  /* ---------- heavy embeds (the 360 view): load right after the first photos, never before them ---------- */
+  /* ---------- heavy embeds (the 360 view): load after the first photos, once you scroll near ---------- */
   var framesStarted = false;
   function startFrames() {
     if (framesStarted) return;
@@ -97,7 +97,12 @@
     Array.prototype.forEach.call(document.querySelectorAll('iframe[data-src]'), function (f) {
       var box = f.parentNode;
       f.addEventListener('load', function () { box.classList.remove('is-loading'); f.classList.add('in'); }, { once: true });
-      f.src = f.getAttribute('data-src');
+      function load() { f.src = f.getAttribute('data-src'); }
+      if (!('IntersectionObserver' in window)) { load(); return; }
+      var near = new IntersectionObserver(function (e) {      // only when someone scrolls towards it: it is a heavy page from another site
+        if (e.some(function (x) { return x.isIntersecting; })) { near.disconnect(); load(); }
+      }, { rootMargin: '1200px 0px' });
+      near.observe(box);
     });
   }
   if (document.querySelector('iframe[data-src]')) setTimeout(startFrames, 3000);   // safety: never wait longer than this
@@ -174,10 +179,30 @@
   }
 
   /* ---------- photos ---------- */
+  // is the small copy (images/small) sharp enough for the size this photo is shown at?
+  function smallFits(el, name) {
+    if (!window.OT_SMALL || !window.OT_SMALL[name]) return false;
+    if (el.classList.contains('wide')) return window.innerWidth <= 700;       // same rule as the preload line in photo.html
+    return el.clientWidth > 0 && el.clientWidth * (window.devicePixelRatio || 1) <= 770;
+  }
+  // the photo may have been replaced since the small copy was made: then switch to the new one
+  function checkFresh(img, name, big) {
+    if (!window.fetch) return;
+    var go = function () {
+      fetch(big, { method: 'HEAD' }).then(function (r) {
+        var tag = (r.headers.get('etag') || '').replace(/^W\//, '').replace(/"/g, '');
+        if (!r.ok || (tag && tag !== window.OT_SMALL[name])) findImage('images', name, IMG, function (url) { if (url) { img.src = url; img.setAttribute('data-full', url); } });
+      }).catch(function () {});
+    };
+    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 1500);
+  }
+
   function fillImage(el, finish) {
-    var name = el.getAttribute('data-slot');
+    var name = el.getAttribute('data-slot'), small = root + 'images/small/' + name + '.webp', big = root + 'images/' + name + '.webp';
     var timer = setTimeout(function () { el.classList.add('is-loading'); }, ANIMATE_AFTER);
-    findImage('images', name, IMG, function (url) {
+    if (smallFits(el, name)) tryLoad(small, function () { place(small); }, function () { findImage('images', name, IMG, place); });
+    else findImage('images', name, IMG, place);
+    function place(url) {
       clearTimeout(timer);
       if (!url) {                                            // not uploaded yet: only now is the file name shown
         el.classList.remove('is-loading');
@@ -191,10 +216,11 @@
       img.decoding = 'async';
       img.className = (el.className.replace(/\bph\b/, '').replace(/\bis-loading\b/, '') + ' reveal').trim();
       loadAlt(name, function (t) { img.alt = t; });
+      if (url === small) { img.setAttribute('data-full', big); checkFresh(img, name, big); }
       el.replaceWith(img);
       nextFrame(function () { img.classList.add('in'); });
       finish();
-    });
+    }
   }
 
   /* ---------- short-form clips: thumbnail first, the video loads on click ---------- */
@@ -326,13 +352,29 @@
     // after you click a section link it stays highlighted, even for short sections at the very bottom of the page,
     // until you scroll yourself
     items.forEach(function (it) { it.a.addEventListener('click', function () { locked = it; apply(it); }); });
-    ['wheel', 'touchmove', 'keydown'].forEach(function (ev) {
+    ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(function (ev) {      // pointerdown: the scrollbar and "Jump to top"
       window.addEventListener(ev, function () { locked = null; onScroll(); }, { passive: true });
     });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     update();
   })();
+
+  /* ---------- 360 view on touch screens: without this, a finger that lands on it turns the picture and the page is stuck ---------- */
+  (function () {
+    var box = document.querySelector('.embed.r360');
+    if (!box || !window.matchMedia || !matchMedia('(pointer: coarse)').matches) return;
+    var guard = document.createElement('button');
+    guard.type = 'button';
+    guard.className = 'guard';
+    guard.innerHTML = '<span>Tap to look around</span>';
+    guard.addEventListener('click', function () { guard.hidden = true; });
+    box.appendChild(guard);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) {      // scrolled past it: switch the guard on again
+      if (!e[e.length - 1].isIntersecting) guard.hidden = false;
+    }).observe(box);
+  })();
+
   /* ---------- "Jump to top": a timed, eased scroll, so you can watch the page glide up ---------- */
   (function () {
     var btn = document.querySelector('.bar .mid');

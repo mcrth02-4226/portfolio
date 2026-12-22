@@ -1,5 +1,5 @@
 /* Click a photo to see it large.
-   Bigger version (optional): upload images/<name>-full.webp (or .jpg/.jpeg), e.g. images/portrait-1-full.webp */
+   Bigger version (optional): upload images/<name>-full.webp (or .jpg), e.g. images/portrait-1-full.webp */
 (function () {
   if (!window.HTMLDialogElement) return;
   var SEL = '.photos img', list = [], i = 0, token = 0, full = {}, opener, startX = null, swiped = false;
@@ -8,21 +8,22 @@
   css.textContent = 
     '.lb{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;color:#ededee;overflow:hidden;touch-action:pinch-zoom}' +
     '.lb::backdrop{background:#000}' +
-    '.lb img{position:absolute;left:0;top:56px;width:100%;height:calc(100% - 112px);object-fit:contain}' +
+    '.lb img{position:absolute;left:0;top:56px;width:100%;height:calc(100% - 134px);object-fit:contain}' +
     '.lb button{position:absolute;width:48px;height:48px;background:none;border:0;color:inherit;font:300 1.8rem/1 sans-serif;cursor:pointer}' +
     '.lb .bk{position:absolute;top:0;left:0;height:56px;padding:0 18px;display:flex;align-items:center;font-size:.85rem;color:#ededee;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em;opacity:.85}.lb .bk:hover,.lb .bk:focus-visible{opacity:1}' +
     '.lb .x{top:4px;right:4px}.lb .p{bottom:4px;left:calc(50% - 90px)}.lb .n{bottom:4px;right:calc(50% - 90px)}' +
-    '.lb span{position:absolute;bottom:20px;left:0;right:0;text-align:center;font-size:.75rem;color:#8d8d92;pointer-events:none}' +
+    '.lb p{position:absolute;bottom:50px;left:12px;right:12px;margin:0;text-align:center;font-size:.9rem;color:#ededee;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.lb span{position:absolute;bottom:20px;left:0;right:0;text-align:center;font-size:.75rem;color:#a6a6ab;pointer-events:none}' +
     'html.lb-open{overflow:hidden}';
   document.head.appendChild(css);
 
   var box = document.createElement('dialog');
   box.className = 'lb';
   box.setAttribute('aria-label', 'Photo viewer');
-  box.innerHTML = '<img alt=""><span></span><a class="bk" href="#">Book a shoot</a><button class="x" aria-label="Close">×</button>' +
+  box.innerHTML = '<img alt=""><p></p><span></span><a class="bk" href="#">Book a shoot</a><button class="x" aria-label="Close">×</button>' +
     '<button class="p" aria-label="Previous photo">‹</button><button class="n" aria-label="Next photo">›</button>';
   document.body.appendChild(box);
-  var big = box.querySelector('img'), count = box.querySelector('span');
+  var big = box.querySelector('img'), count = box.querySelector('span'), title = box.querySelector('p');
 
   function findFile(base, ext, cb) {                  // first of base + .ext that exists
     var n = 0;
@@ -36,12 +37,25 @@
   }
   function nameOf(el) { return el.getAttribute('data-slot') || el.getAttribute('src').split('/').pop().replace(/\.\w+$/, ''); }
 
+  function titleOf(el) {                               // the event's name, or Portrait / Aerial
+    var ev = el.closest('.event'), b = ev && ev.querySelector('.evcap b');
+    if (b) return b.textContent;
+    var g = el.closest('.photos');
+    while (g && (g = g.previousElementSibling)) if (g.matches('h2.label')) return g.textContent;
+    return '';
+  }
+  function warm(k) {                                   // the photos next door, so the arrows feel instant
+    var it = list[(k + list.length) % list.length];
+    if (it && (it.full || it.src)) new Image().src = it.full || it.src;
+  }
+
   function show(k) {
     i = (k + list.length) % list.length;
     var item = list[i], mine = ++token, root = document.documentElement.getAttribute('data-root') || '';
     var base = root + 'images/' + item.name;
     box.querySelector('.bk').href = root + 'contact.html?type=' + (/^portrait/.test(item.name) ? 'portrait' : /^aerial/.test(item.name) ? 'aerial' : 'event');
     count.textContent = (i + 1) + ' / ' + list.length;
+    title.textContent = item.title;
     big.removeAttribute('src');
     big.alt = item.alt || item.name.replace(/-/g, ' ');
     if (!item.alt) fetch(root + 'alt/' + item.name + '.txt').then(function (r) { return r.ok ? r.text() : ''; })
@@ -50,13 +64,19 @@
     function put(url) { if (url && mine === token) big.src = url; }
     function preview() { if (!done) findFile(base, ['webp', 'jpg', 'jpeg', 'png', 'JPG', 'JPEG'], function (u) { if (!done) put(u); }); }
     if (item.src) big.src = item.src; else preview();   // the preview shows at once
+    if (item.full && item.full !== item.src) {          // the page used a small copy: bring in the full photo
+      var im = new Image();
+      im.onload = function () { if (!done) put(item.full); };
+      im.src = item.full;
+    }
+    setTimeout(function () { if (mine === token) { warm(i + 1); warm(i - 1); } }, 350);
     if (full[base] !== undefined) { if (full[base]) { done = true; put(full[base]); } return; }
-    findFile(base + '-full', ['webp', 'jpg', 'jpeg', 'JPG'], function (u) { full[base] = u; if (u) { done = true; put(u); } });
+    findFile(base + '-full', ['webp', 'jpg'], function (u) { full[base] = u; if (u) { done = true; put(u); } });
   }
 
   function open(el) {
     var all = Array.prototype.slice.call(document.querySelectorAll(SEL + ', .photos .ph[data-slot]:not(.missing)'));   // includes photos not loaded yet
-    list = all.map(function (e) { return { name: nameOf(e), src: e.getAttribute('src'), alt: e.getAttribute('alt') }; });
+    list = all.map(function (e) { return { name: nameOf(e), src: e.getAttribute('src'), full: e.getAttribute('data-full'), title: titleOf(e), alt: e.getAttribute('alt') }; });
     opener = el;
     box.showModal();
     document.documentElement.classList.add('lb-open');
@@ -74,7 +94,10 @@
   }
   window.addEventListener('popstate', shut);
   box.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
-  box.addEventListener('close', function () { document.documentElement.classList.remove('lb-open'); });
+  box.addEventListener('close', function () {      // also when the browser closes it by itself (Esc)
+    document.documentElement.classList.remove('lb-open');
+    if (history.state && history.state.lb) history.back();
+  });
 
   document.addEventListener('click', function (e) { if (e.target.matches(SEL)) open(e.target); });
   document.addEventListener('keydown', function (e) {

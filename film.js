@@ -137,6 +137,7 @@ function FilmBackground(options) {
     if (now - last >= 40) {                                        // about 24 pictures a second, like film
       const dt = last ? Math.min((now - last) / 1000, .1) : 0;
       last = now;
+      if (/\b(lb-open|film-open)\b/.test(document.documentElement.className)) { frame = requestAnimationFrame(loop); return; }   // covered by a photo or film: rest
       if (!still.matches) { clock += dt * o.speed; tick = Math.floor(clock * 12) % 240; draw(); }
       else if (window.scrollY !== lastY) draw();
     }

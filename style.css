@@ -158,6 +158,7 @@ footer.pagefoot{display:block;padding:3rem var(--pad) var(--pad)}
 .info a{position:relative}
 .info a::before{content:"";position:absolute;inset:-9px -6px}
 @media(max-width:480px){.pill{padding:.5rem .7rem}}
+@media(max-width:359px){.bar{gap:.3rem}.bar .pill{padding:.5rem;font-size:.75rem}}
 
 /* ================= Section menu (Event / Portrait / Aerial): a dark pill at the top, readable over any photo.
    Wide screens: in the middle of the top line. Phones: top right, opposite the name ================= */
@@ -214,6 +215,10 @@ header>a{white-space:nowrap;font-family:"Fifties Movies","Helvetica Neue",Helvet
 .embed.r360{position:relative;background:#0c0c0d}
 .embed.r360 iframe{opacity:0;transition:opacity .6s ease}
 .embed.r360 iframe.in{opacity:1}
+/* touch screens: a finger on the 360 view scrolls the page until it is tapped (site.js) */
+.r360 .guard{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:grid;place-items:center;background:none;border:0;padding:0;cursor:pointer;touch-action:pan-y}
+.r360 .guard span{padding:.6rem 1.2rem;border-radius:999px;background:rgba(11,11,12,.8);color:#fff;font-size:.95rem}
+.r360 .guard[hidden]{display:none}
 
 /* ================= About: the picture and the text grow together, smoothly, with the screen ================= */
 .about{grid-template-columns:1fr clamp(150px,32vw,560px)}
@@ -259,7 +264,9 @@ header nav[aria-label="Main"] a[aria-current="page"]{text-decoration:underline;t
 header nav[aria-label="Main"] .nav-contact[aria-current="page"]{text-decoration:none}
 
 /* ================= Social icons (Instagram, YouTube): the same gray as the rest of the site ================= */
-.social{display:inline-flex;align-items:center;color:var(--muted);transition:color .2s ease}
+.social{position:relative;display:inline-flex;align-items:center;color:var(--muted);transition:color .2s ease}
+.social::before,.info .social::before{content:"";position:absolute;inset:-13px -10px}      /* easier to hit with a thumb, looks the same */
+footer div a:not(.social):not(.pill){padding:.35rem 0}
 .social svg{width:18px;height:18px;display:block}
 .social:hover,.social:focus-visible{color:#fff}
 footer div,.info{align-items:center}
@@ -271,12 +278,21 @@ footer div,.info{align-items:center}
 .soon .pill{margin-top:1.2rem}
 /* Video page: two event films to watch until the page is ready */
 .soon .lead{max-width:30em;text-wrap:balance}
-.films{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;width:min(100%,60rem);margin-top:1.8rem;text-align:left}
-.films a{display:block}
-.films a:hover{color:inherit}
-.films .shot{position:relative;display:block;overflow:hidden;background:#000}
-.films img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;transition:opacity .4s ease}
+.films{display:grid;grid-template-columns:1fr 1fr;gap:1.8rem 1.25rem;width:min(100%,60rem);margin-top:1.8rem;text-align:left}
+.films .shot,.filmbox .stage{position:relative;display:block;overflow:hidden;background:#000;aspect-ratio:64/45}
+.films img,.films video,.filmbox video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.films img{object-fit:cover;transition:opacity .4s ease}
 .films a:hover img{opacity:.8}
+.films a:hover .play,.films a:focus-visible .play{transform:scale(1.1)}
+.filmnote{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:90%;padding:.45rem 1rem;border-radius:999px;background:rgba(11,11,12,.8);color:#fff;font-size:.9rem;text-align:center;pointer-events:none}
+.filmnote[hidden]{display:none}
+.filmnote a{pointer-events:auto;text-decoration:underline}
+.filmbox{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(0,0,0,.94);overflow:hidden}
+.filmbox::backdrop{background:#000}
+.filmbox[open]{display:grid;place-items:center}
+.filmbox .stage{width:min(100vw,calc((100vh - 112px)*64/45));width:min(100vw,calc((100dvh - 112px)*64/45))}
+.filmbox .x{position:absolute;top:4px;right:4px;width:48px;height:48px;background:none;border:0;color:#ededee;font:300 1.8rem/1 sans-serif;cursor:pointer}
+html.film-open{overflow:hidden}
 .films .evcap{margin-top:.7rem}
 @media(max-width:700px){.films{grid-template-columns:1fr;gap:1.8rem}.soon:has(.films){padding-top:5.5rem;padding-bottom:3rem}}
 
@@ -311,7 +327,7 @@ footer div,.info{align-items:center}
 /* event captions: name, then place, year and what I did */
 .evcap{display:grid;gap:.15rem;font-size:.9rem;color:var(--muted)}
 .evcap b{font-weight:500;font-size:1.1rem;color:var(--text)}
-.evcap a,.cap.has-cta .evcap a{font-size:inherit;color:var(--text);text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em;text-decoration-color:#8d8d92}
+.evcap a,.cap.has-cta .evcap a{display:inline-block;padding:.25rem 0;font-size:inherit;color:var(--text);text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em;text-decoration-color:#8d8d92}
 .evcap a:hover,.evcap a:focus-visible{color:#fff;text-decoration-color:#fff}
 .event .cap{margin-top:.8rem}
 @media(max-width:700px){.event .cap.has-cta{flex-direction:column;gap:.9rem}.event .cap.has-cta>a{text-align:left}}
@@ -373,6 +389,7 @@ html:not(.with-video) .split .tile:hover .cap{background:#c9c9cc}
 html:not(.with-video) .heroline{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(var(--pad) + 4rem);padding:0;max-width:11em;text-align:left;
   color:#fff;font-size:clamp(1.45rem,1.8vw,2rem);font-weight:500;letter-spacing:-.015em;line-height:1.2;text-shadow:0 1px 14px rgba(0,0,0,.6)}
 html:not(.with-video) .heroline .avail{display:block}
+@media(max-height:480px){html:not(.with-video) .split .full{min-height:0}}      /* a phone held sideways: the button stays on the screen */
 @media(max-width:700px){html:not(.with-video) .heroline{max-width:none}}
 
 /* ================= Photo rows slide up as one (extras.js adds .rows and .shown) ================= */

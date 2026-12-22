@@ -11,23 +11,27 @@
 <meta property="og:title" content="Otamo Tipa | Video">
 <meta property="og:description" content="Otamo Tipa (Otamitto) is a Helsinki-based photographer, filmmaker and cinematographer. Event photography and video, portraits, aerial and short-form work.">
 <meta property="og:url" content="https://www.otamotipa.com/work/video">
-<meta property="og:image" content="https://www.otamotipa.com/images/event-1-wide.webp">
+<meta property="og:image" content="https://www.otamotipa.com/images/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Otamo Tipa, videography and photography">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Otamo Tipa | Video">
 <meta name="twitter:description" content="Otamo Tipa (Otamitto) is a Helsinki-based photographer, filmmaker and cinematographer. Event photography and video, portraits, aerial and short-form work.">
-<meta name="twitter:image" content="https://www.otamotipa.com/images/event-1-wide.webp">
+<meta name="twitter:image" content="https://www.otamotipa.com/images/share.jpg">
 <link rel="canonical" href="https://www.otamotipa.com/work/video">
 <meta name="theme-color" content="#0b0b0c">
 <link rel="preload" href="../fonts/Fifties_Movies.woff" as="font" type="font/woff" crossorigin>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" href="/images/icon-512.png" sizes="512x512">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<link rel="stylesheet" href="../style.css?v=35">
-<script src="../site.js?v=15" defer></script>
-<script src="../film.js?v=1" defer></script>
+<link rel="stylesheet" href="../style.css?v=39">
+<script src="../site.js?v=18" defer></script>
+<script src="../film.js?v=2" defer></script>
 <script src="../extras.js?v=6" defer></script>
-<script src="../analytics.js?v=12" defer></script>
+<script src="../player.js?v=4" defer></script>
+<script src="../covertest.js?v=1" defer></script>
+<script src="../analytics.js?v=13" defer></script>
 </head>
 <body>
 <a class="skip" href="#top">Skip to content</a>
@@ -47,16 +51,34 @@
 
 <main id="top" class="soon">
   <h1>Coming soon</h1>
-  <p class="lead">The full video page is on its way. Until then, here are two event films I shot and edited.</p>
+  <p class="lead">The full video page is on its way. Until then, here are four short films I shot and edited.</p>
+  <!-- Each film: clips/NAME.mp4 plus a cover picture images/NAME.jpg. player.js plays it right here. -->
   <div class="films">
-    <a href="https://www.instagram.com/otamitto/reel/Dc80LPOK4WG/" target="_blank" rel="noopener">
-      <span class="shot"><img src="../images/event-1-photo-2.webp" alt="" width="1280" height="1600" style="object-position:50% 48%"><span class="play" aria-hidden="true"></span></span>
-      <span class="evcap"><b>Red Bull Dance Your Style</b><span>National Final, Helsinki 2026. Watch on Instagram.</span></span>
-    </a>
-    <a href="https://www.instagram.com/otamitto/reel/Dfr76Sgqnhu/" target="_blank" rel="noopener">
-      <span class="shot"><img src="../images/event-3-photo-3.webp" alt="" width="864" height="1080" style="object-position:50% 45%"><span class="play" aria-hidden="true"></span></span>
-      <span class="evcap"><b>Kallion lukio Rap Battle</b><span>Helsinki 2026. Watch on Instagram.</span></span>
-    </a>
+    <div class="filmcard" id="red-bull">
+      <a class="shot" href="../clips/red-bull-film.mp4" data-film="red-bull-film" data-small="red-bull-film-small" data-title="Red Bull Dance Your Style" aria-label="Play the film: Red Bull Dance Your Style"><img src="../images/red-bull-film.jpg" alt="" width="1280" height="900"><span class="play" aria-hidden="true"></span></a>
+      <div class="evcap"><b>Red Bull Dance Your Style</b><span>National Final, Helsinki 2026</span></div>
+    </div>
+    <div class="filmcard" id="rap-battle">
+      <a class="shot" href="../clips/rap-battle-film.mp4" data-film="rap-battle-film" data-small="rap-battle-film-small" data-title="Kallion lukio Rap Battle" aria-label="Play the film: Kallion lukio Rap Battle"><img src="../images/rap-battle-film.jpg" alt="" width="864" height="607"><span class="play" aria-hidden="true"></span></a>
+      <div class="evcap"><b>Kallion lukio Rap Battle</b><span>Helsinki 2026</span></div>
+    </div>
+    <div class="filmcard" id="berlin">
+      <a class="shot" href="../clips/berlin-film.mp4" data-film="berlin-film" data-small="berlin-film-small" data-title="Berlin, filmed on a camcorder" aria-label="Play the film: Berlin, filmed on a camcorder"><img src="../images/berlin-film.jpg" alt="" width="1280" height="900" loading="lazy"><span class="play" aria-hidden="true"></span></a>
+      <div class="evcap"><b>Berlin, filmed on a camcorder</b><span>Short portrait film</span></div>
+    </div>
+    <!-- COVER TEST: half of the visits get images/berlin-film.jpg (sunset), the other half images/berlin-film-tower.jpg. See covertest.js -->
+    <script>
+    (function () {
+      var a = document.querySelector('#berlin a'), m = /[?&]cover=(sunset|tower)\b/.exec(location.search);
+      var pick = m ? m[1] : Math.random() < 0.5 ? 'sunset' : 'tower';
+      a.setAttribute('data-variant', pick);
+      if (pick === 'tower') a.querySelector('img').src = '../images/berlin-film-tower.jpg';
+    })();
+    </script>
+    <div class="filmcard" id="helsinki">
+      <a class="shot" href="../clips/helsinki-film.mp4" data-film="helsinki-film" data-small="helsinki-film-small" data-title="Helsinki by motorbike" aria-label="Play the film: Helsinki by motorbike"><img src="../images/helsinki-film.jpg" alt="" width="990" height="696" loading="lazy"><span class="play" aria-hidden="true"></span></a>
+      <div class="evcap"><b>Helsinki by motorbike</b><span>Short film with drone shots</span></div>
+    </div>
   </div>
   <a class="pill" href="../index.html">Back to home</a>
 </main>
