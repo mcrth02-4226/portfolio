@@ -271,8 +271,6 @@ footer div,.info{align-items:center}
 
 /* ================= Menu button: "Book a shoot" (phones keep the short word "Contact" in the bottom bar) ================= */
 .nc-short{display:none}
-.nav-contact[aria-current] .nc-long{display:none}
-.nav-contact[aria-current] .nc-short{display:inline}
 .nav-contact{transition:background .6s ease,color .6s ease}
 @media(min-width:701px){.nav-contact.solid{background:#fff;color:#000;text-shadow:none}}
 @media(max-width:700px){.nc-long{display:none}.nc-short{display:inline}}

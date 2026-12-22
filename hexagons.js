@@ -38,8 +38,7 @@ function HexBackground(options) {
   if (o.target && !host) throw new Error("HexBackground: target not found: " + o.target);
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
-  canvas.style.cssText = "position:" + (host ? "absolute" : "fixed") +
-    ";inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;display:block;background:" + o.background;
+  canvas.style.cssText = "position:absolute;left:0;top:0;width:100%;height:" + (host ? "100%" : "100vh") + ";z-index:-2;pointer-events:none;display:block;background:" + o.background;
   if (host) {
     if (getComputedStyle(host).position === "static") host.style.position = "relative";
     host.style.isolation = "isolate";           // keeps the negative z-index inside this section
@@ -49,7 +48,9 @@ function HexBackground(options) {
   const FRAGMENT = `precision highp float;
     uniform sampler2D cells;                    // r = how awake each hexagon is, 0 to 1
     uniform vec2 res, mouse, grid, origin;
-    uniform float time, size, scroll, shift;    // scroll in px; shift = whole hexagon rows scrolled
+    uniform float time, size, scroll, shift;    // scroll = page position of the canvas top; shift = hexagon rows above it
+    uniform float vh;                           // viewport height in canvas pixels
+    uniform vec2 par;                           // where the mouse is, -0.5 to 0.5, heavily eased
     uniform vec3 c1, c2, c3, base;
     const vec2 s = vec2(1., 1.7320508);
 
@@ -62,7 +63,7 @@ function HexBackground(options) {
       return d > 0. ? exp(-d * d * 900.) : exp(d * soft);
     }
     vec3 light(vec2 p) {
-      vec2 u = vec2(p.x, p.y + scroll) / res.y; float t = time;
+      vec2 u = vec2(p.x, p.y + scroll) / vh; float t = time;
       float x = u.x + .12 * sin(u.y * 3. + t * .21);
       float y1 = .30 + .13 * sin(x * 2.3 + t * .23) + .05 * sin(x * 5.1 - t * .31);
       float y2 = .76 + .10 * sin(x * 3.1 - t * .27 + 1.5) + .05 * sin(x * 1.3 + t * .17);
@@ -72,9 +73,33 @@ function HexBackground(options) {
       float m = .5 + .5 * sin(x * 1.9 + t * .13 - .8);
       return base + c1 * a * .72 + mix(c2, c3, m) * b * .74;
     }
+    // ---- film light leaks: soft warm light with noise-bent edges, on unrelated slow cycles so it never visibly loops
+    float noise(vec2 p) {
+      vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+      return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y);
+    }
+    float leak(vec2 w, vec2 c, vec2 tight) {
+      vec2 d = w - c; d.y = mod(d.y + 1.1, 2.2) - 1.1;      // repeats down the page
+      return exp(-dot(d * d, tight)) * smoothstep(1.1, .8, abs(d.y));
+    }
+    vec3 leaks(vec2 p) {
+      float t = time * .09, asp = res.x / vh;
+      vec2 w = p + .8 * (vec2(noise(p * 1.6 + vec2(t * .31, -t * .23)), noise(p * 1.6 + vec2(5.2 - t * .27, t * .19))) - .5);
+      w += .16 * (vec2(noise(p * 4.1 - t * .2), noise(p * 4.1 + 9.4 + t * .17)) - .5);
+      float a = leak(w, vec2(-.05 + .12 * sin(t * .47) + par.x * .09, .30 + .25 * sin(t * .29) + par.y * .07), vec2(5., 2.2));
+      float b = leak(w, vec2(asp + .02 - .10 * sin(t * .37 + 2.) + par.x * .06, 1.25 + .30 * sin(t * .23 + 4.) + par.y * .05), vec2(4., 1.8));
+      float c = leak(w, vec2(asp * (.68 + .22 * sin(t * .19 + 1.)) - par.x * .05, -.02 + .12 * sin(t * .31)), vec2(1.3, 9.));
+      a *= .55 + .75 * noise(vec2(t * .53, 1.));
+      b *= .55 + .75 * noise(vec2(t * .41, 7.));
+      c *= .35 + .9 * noise(vec2(t * .61, 13.));
+      vec3 amber = vec3(1., .52, .20), red = vec3(.92, .22, .18), rose = vec3(.82, .36, .62);
+      return mix(amber, red, clamp(.3 + par.x * .5, 0., 1.)) * a * .24 + mix(red, rose, clamp(.5 + par.y * .6, 0., 1.)) * b * .20 + amber * c * .11;
+    }
+
     void main() {
       vec2 p = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y);
-      vec2 q = (p + vec2(0., scroll) - res * .5) / size;
+      vec2 anchor = vec2(res.x * .5, 0.);
+      vec2 q = (p + vec2(0., scroll) - anchor) / size;
 
       // which hexagon is this pixel in?
       vec4 hc = floor(vec4(q, q - vec2(.5, .8660254)) / s.xyxy) + .5;
@@ -93,7 +118,7 @@ function HexBackground(options) {
       // glass: every pane bends the light a little differently
       float r = hash(id * 7. + 3.);
       vec2 tilt = (vec2(r, hash(id * 11. + 9.)) - .5) * .34;
-      vec2 mid = centre * size + res * .5 - vec2(0., scroll);
+      vec2 mid = centre * size + anchor - vec2(0., scroll);
       vec2 toMouse = mouse - mid; toMouse /= length(toMouse) + size * .25;
       float bevel = smoothstep(.085, 0., edge - gap);
       vec2 bend = (-g * .3 + tilt - g * bevel * .35 + toMouse * glow * .12) * size;
@@ -111,7 +136,8 @@ function HexBackground(options) {
       vec3 seam = here * .72 + .022 + tint * glow * .75;
       vec3 col = mix(seam, glass, pane);
       col /= max(1., max(col.r, max(col.g, col.b)));   // keep the hue when it gets bright
-      col += (hash(gl_FragCoord.xy + fract(time) * 61.) - .5) / 90.;
+      col += leaks(vec2(p.x, p.y + scroll) / vh) * (1. - col);      // "screen" blend, like light on film
+      col += (hash(gl_FragCoord.xy) - .5) / 90.;
       gl_FragColor = vec4(col, 1.);
     }`;
 
@@ -149,27 +175,52 @@ function HexBackground(options) {
     for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
     for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
     u = {};
-    for (const n of ["res", "mouse", "grid", "origin", "time", "size", "scroll", "shift", "c1", "c2", "c3", "base"]) u[n] = gl.getUniformLocation(prog, n);
+    for (const n of ["res", "mouse", "grid", "origin", "time", "size", "scroll", "shift", "vh", "par", "c1", "c2", "c3", "base"]) u[n] = gl.getUniformLocation(prog, n);
+  }
+
+  // The canvas is taller than the screen and scrolls natively with the page. It is only moved
+  // (and repainted in the same frame) when the screen gets close to one of its edges.
+  let top = 0, V = 0, odd = 0;
+  const par = { x: 0, y: 0, tx: 0, ty: 0 };
+  const pointer = { x: 0, y: 0 };
+
+  function room() { return Math.max(document.body.offsetHeight, V); }
+  function place_canvas(force) {
+    if (host) return false;
+    const y = Math.max(0, window.scrollY), max = Math.max(0, room() - H), edge = V * .25;
+    if (!force && !((top > 0 && y < top + edge) || (top < max && y + V > top + H - edge)) && top <= max) return false;
+    const next = Math.round(Math.min(max, Math.max(0, y - (H - V) / 2)));
+    if (next === top && !force) return false;
+    top = next; canvas.style.top = top + "px";
+    return true;
   }
 
   function resize() {
     if (!u) return;
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    V = window.innerHeight;
+    if (!host) {
+      const want = Math.round(Math.min(V * 2.2, room()));
+      if (canvas.style.height !== want + "px") canvas.style.height = want + "px";
+    }
     W = canvas.clientWidth; H = canvas.clientHeight;
-    canvas.width = Math.max(1, Math.round(W * dpr)); canvas.height = Math.max(1, Math.round(H * dpr));
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    ox = Math.ceil(W / o.size / 2) + 2; oy = Math.ceil(H / o.size / ROW / 2) + 2;
-    if (glow && cols === ox * 2 + 1 && rows === oy * 2 + 1) { draw(); return; }
-    cols = ox * 2 + 1; rows = oy * 2 + 1;
-    glow = new Float32Array(cols * rows);
-    texels = new Uint8Array(cols * rows * 4);
+    dpr = Math.min(1, Math.sqrt(2400000 / (W * H || 1)));       // keeps the work per frame bounded
+    const cw = Math.max(1, Math.round(W * dpr)), ch = Math.max(1, Math.round(H * dpr));
+    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+    gl.viewport(0, 0, cw, ch);
+    ox = Math.ceil(W / o.size / 2) + 2;
+    const nc = ox * 2 + 1, nr = Math.ceil(H / o.size / ROW) + 5;
+    if (!glow || cols !== nc || rows !== nr) {
+      cols = nc; rows = nr; off = 0;
+      glow = new Float32Array(cols * rows);
+      texels = new Uint8Array(cols * rows * 4);
+    }
+    place_canvas(true);
     draw();                                     // no black flash on load or resize
   }
 
-  function scrolled() { return host ? 0 : window.scrollY; }
-  // keep lit hexagons stuck to the page while it scrolls
+  // keep lit hexagons stuck to the page when the canvas moves
   function follow() {
-    const next = Math.floor(scrolled() / (ROW * o.size)), d = next - off;
+    const next = Math.floor(top / (ROW * o.size)), d = next - off;
     if (!d) return;
     if (d > 0) glow.copyWithin(0, d * cols); else glow.copyWithin(-d * cols, 0);
     off = next;
@@ -177,11 +228,14 @@ function HexBackground(options) {
 
   // one 1/60 s step: each hexagon eases towards the light, and fades more slowly than it wakes
   function step() {
+    const cx = pointer.x, cy = pointer.y + (host ? 0 : window.scrollY - top);
+    mouse.tx = cx; mouse.ty = cy;
     mouse.x += (mouse.tx - mouse.x) * .09; mouse.y += (mouse.ty - mouse.y) * .09;
     mouse.on += (mouse.to - mouse.on) * .04;
+    par.x += (par.tx - par.x) * .012; par.y += (par.ty - par.y) * .012;
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-      const n = j * cols + i, row = j - oy + off;
-      const x = W / 2 + (i - ox + (row & 1 ? .5 : 0)) * o.size, y = H / 2 + row * ROW * o.size - scrolled();
+      const n = j * cols + i, row = j - 2 + off;
+      const x = W / 2 + (i - ox + (row & 1 ? .5 : 0)) * o.size, y = row * ROW * o.size - top;
       const d = Math.hypot(x - mouse.x, y - mouse.y) / (o.size * o.reach);
       const want = Math.min(1, Math.exp(-d * d * 1.4) * mouse.on * o.strength);
       glow[n] += (want - glow[n]) * (want > glow[n] ? .06 : .018);
@@ -190,14 +244,15 @@ function HexBackground(options) {
 
   function draw() {
     follow();
-    gl.uniform1f(u.scroll, scrolled() * dpr); gl.uniform1f(u.shift, off);
     for (let n = 0; n < glow.length; n++) {
       texels[n * 4] = Math.round(glow[n] * 255); texels[n * 4 + 3] = 255;
     }
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, cols, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, texels);
     gl.uniform2f(u.res, canvas.width, canvas.height);
     gl.uniform2f(u.mouse, mouse.x * dpr, mouse.y * dpr);
-    gl.uniform2f(u.grid, cols, rows); gl.uniform2f(u.origin, ox, oy);
+    gl.uniform2f(u.grid, cols, rows); gl.uniform2f(u.origin, ox, 2);
+    gl.uniform1f(u.scroll, top * dpr); gl.uniform1f(u.shift, off); gl.uniform1f(u.vh, V * dpr);
+    gl.uniform2f(u.par, par.x, par.y);
     gl.uniform1f(u.time, clock); gl.uniform1f(u.size, o.size * dpr);
     gl.uniform3fv(u.c1, rgb(o.colors[0])); gl.uniform3fv(u.c2, rgb(o.colors[1])); gl.uniform3fv(u.c3, rgb(o.colors[2]));
     gl.uniform3fv(u.base, rgb(o.background));
@@ -211,32 +266,33 @@ function HexBackground(options) {
     if (!still.matches) clock += dt * o.speed * .35;
     follow();
     for (debt += dt; debt >= 1 / 60; debt -= 1 / 60) step();
-    draw();
+    if ((odd ^= 1)) draw();                     // 30 pictures a second is plenty for slow light
     frame = requestAnimationFrame(loop);
   }
-  function redraw() { if (u && glow) draw(); }      // repaint in the same frame as the scroll
+  function redraw() { if (u && glow && place_canvas()) draw(); }
   function wake() { if (!frame && !dead) { last = 0; frame = requestAnimationFrame(loop); } }
 
   function place(e) {
-    const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    mouse.tx = x; mouse.ty = y;
-    mouse.to = x >= 0 && y >= 0 && x <= r.width && y <= r.height ? 1 : 0;
-    if (mouse.on < .05) { mouse.x = x; mouse.y = y; }
+    pointer.x = e.clientX; pointer.y = e.clientY;
+    if (host) { const r = canvas.getBoundingClientRect(); pointer.x -= r.left; pointer.y -= r.top; }
+    mouse.to = 1;
+    par.tx = e.clientX / window.innerWidth - .5; par.ty = e.clientY / window.innerHeight - .5;
+    if (mouse.on < .05) { mouse.x = pointer.x; mouse.y = pointer.y + (host ? 0 : window.scrollY - top); }
   }
   function up(e) { if (e.pointerType !== "mouse") mouse.to = 0; }
-  function leave() { mouse.to = 0; }
+  function leave() { mouse.to = 0; par.tx = par.ty = 0; }
   function lost(e) { e.preventDefault(); u = null; }
   function restored() { setup(); resize(); wake(); }
 
   const events = [[window, "pointermove", place], [window, "pointerdown", place], [window, "pointerup", up],
-    [window, "pointercancel", leave], [window, "scroll", redraw], [document.documentElement, "mouseleave", leave], [window, "blur", leave],
+    [window, "pointercancel", leave], [window, "scroll", redraw], [window, "resize", resize], [window, "load", resize], [document.documentElement, "mouseleave", leave], [window, "blur", leave],
     [document, "visibilitychange", wake], [canvas, "webglcontextlost", lost], [canvas, "webglcontextrestored", restored]];
   let sizes, seen;
   if (gl) {
     try {
       setup(); resize();
       for (const [el, type, fn] of events) el.addEventListener(type, fn, { passive: type !== "webglcontextlost" });
-      sizes = new ResizeObserver(resize); sizes.observe(canvas);
+      sizes = new ResizeObserver(resize); sizes.observe(document.body);   // the page grows as photos load
       seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake(); }); seen.observe(canvas);
       wake();
     } catch (err) { u = null; console.warn("HexBackground: showing a plain background.", err); }
