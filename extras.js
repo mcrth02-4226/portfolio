@@ -43,6 +43,17 @@ var AVAILABLE_FOR_WORK = true;     // set to false and the home page stops sayin
     if (e.touches.length === 1 && pull > 0 && atTop() && !locked(e)) e.preventDefault();
   }, { passive: false });
 
+  // the browser's own bounce is switched off in the page except near the bottom, so momentum
+  // scrolling cannot run past the top; the last stretch keeps the bounce at the bottom
+  function edge() {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    document.documentElement.classList.toggle("hardtop", window.scrollY <= max - Math.min(max / 2, 200));    // only the last 200 px keep the bounce
+  }
+  window.addEventListener("scroll", edge, { passive: true });
+  window.addEventListener("resize", edge);
+  window.addEventListener("load", edge);
+  edge();
+
   // ---------- 4. availability ----------
   if (!AVAILABLE_FOR_WORK) [].forEach.call(document.querySelectorAll(".avail"), function (el) { el.remove(); });
 })();

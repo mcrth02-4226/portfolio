@@ -294,3 +294,9 @@ footer div,.info{align-items:center}
 .split{position:relative}
 .heroline{position:absolute;right:var(--pad);bottom:var(--pad);z-index:2;max-width:20em;text-align:right;font-size:.78rem;line-height:1.45;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.5)}
 @media(max-width:700px){.heroline{position:static;max-width:none;text-align:left;padding:.9rem var(--pad) 0;text-shadow:none;color:var(--muted)}}
+
+/* ================= Behind the photos: the old black grain, so no hexagons show when a photo shrinks ================= */
+.photos,.split .tile,.about .me{background-color:var(--night);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3 0 0 0 -1.6'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url%28%23n%29' opacity='.16'/%3E%3C/svg%3E");background-size:220px 220px}
+
+/* ================= Hard stop at the top (extras.js adds .hardtop everywhere except near the bottom) ================= */
+html.hardtop,html.hardtop body{overscroll-behavior-y:none}

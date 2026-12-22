@@ -49,7 +49,7 @@ function HexBackground(options) {
   const FRAGMENT = `precision highp float;
     uniform sampler2D cells;                    // r = how awake each hexagon is, 0 to 1
     uniform vec2 res, mouse, grid, origin;
-    uniform float time, size;
+    uniform float time, size, scroll, shift;    // scroll in px; shift = whole hexagon rows scrolled
     uniform vec3 c1, c2, c3, base;
     const vec2 s = vec2(1., 1.7320508);
 
@@ -62,18 +62,19 @@ function HexBackground(options) {
       return d > 0. ? exp(-d * d * 900.) : exp(d * soft);
     }
     vec3 light(vec2 p) {
-      vec2 u = p / res.y; float t = time;
+      vec2 u = vec2(p.x, p.y + scroll) / res.y; float t = time;
       float x = u.x + .12 * sin(u.y * 3. + t * .21);
       float y1 = .30 + .13 * sin(x * 2.3 + t * .23) + .05 * sin(x * 5.1 - t * .31);
       float y2 = .76 + .10 * sin(x * 3.1 - t * .27 + 1.5) + .05 * sin(x * 1.3 + t * .17);
-      float a = ribbon(u.y - y1, 3.4) * (.74 + .26 * sin(x * 1.7 - t * .19 + 1.));
-      float b = ribbon(u.y - y2, 6.);
+      float d1 = mod(u.y - y1 + .65, 1.3) - .65, d2 = mod(u.y - y2 + .65, 1.3) - .65;
+      float a = ribbon(d1, 3.4) * smoothstep(.65, .4, abs(d1)) * (.74 + .26 * sin(x * 1.7 - t * .19 + 1.));
+      float b = ribbon(d2, 6.) * smoothstep(.65, .4, abs(d2));
       float m = .5 + .5 * sin(x * 1.9 + t * .13 - .8);
       return base + c1 * a * .72 + mix(c2, c3, m) * b * .74;
     }
     void main() {
       vec2 p = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y);
-      vec2 q = (p - res * .5) / size;
+      vec2 q = (p + vec2(0., scroll) - res * .5) / size;
 
       // which hexagon is this pixel in?
       vec4 hc = floor(vec4(q, q - vec2(.5, .8660254)) / s.xyxy) + .5;
@@ -82,7 +83,7 @@ function HexBackground(options) {
       vec2 g = first ? hh.xy : hh.zw;
       vec2 centre = (first ? hc.xy : hc.zw + .5) * s;
       vec2 id = vec2(floor(centre.x + .01), floor(centre.y / .8660254 + .5));
-      float glow = texture2D(cells, (id + origin + .5) / grid).r;
+      float glow = texture2D(cells, (id - vec2(0., shift) + origin + .5) / grid).r;
 
       float edge = .5 - max(dot(abs(g), s * .5), abs(g.x));
       float gap = .006 + .014 * glow;
@@ -92,7 +93,7 @@ function HexBackground(options) {
       // glass: every pane bends the light a little differently
       float r = hash(id * 7. + 3.);
       vec2 tilt = (vec2(r, hash(id * 11. + 9.)) - .5) * .34;
-      vec2 mid = centre * size + res * .5;
+      vec2 mid = centre * size + res * .5 - vec2(0., scroll);
       vec2 toMouse = mouse - mid; toMouse /= length(toMouse) + size * .25;
       float bevel = smoothstep(.085, 0., edge - gap);
       vec2 bend = (-g * .3 + tilt - g * bevel * .35 + toMouse * glow * .12) * size;
@@ -118,7 +119,7 @@ function HexBackground(options) {
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const ROW = 0.8660254;
   let u = null, W = 0, H = 0, dpr = 1, cols = 0, rows = 0, ox = 0, oy = 0;
-  let glow, texels;
+  let glow, texels, off = 0;                   // off = hexagon rows the page has scrolled
   let frame = 0, last = 0, debt = 0, clock = 20, visible = true, dead = false;
   const mouse = { x: 0, y: 0, tx: 0, ty: 0, on: 0, to: 0 };
 
@@ -148,7 +149,7 @@ function HexBackground(options) {
     for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
     for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
     u = {};
-    for (const n of ["res", "mouse", "grid", "origin", "time", "size", "c1", "c2", "c3", "base"]) u[n] = gl.getUniformLocation(prog, n);
+    for (const n of ["res", "mouse", "grid", "origin", "time", "size", "scroll", "shift", "c1", "c2", "c3", "base"]) u[n] = gl.getUniformLocation(prog, n);
   }
 
   function resize() {
@@ -165,13 +166,22 @@ function HexBackground(options) {
     draw();                                     // no black flash on load or resize
   }
 
+  function scrolled() { return host ? 0 : window.scrollY; }
+  // keep lit hexagons stuck to the page while it scrolls
+  function follow() {
+    const next = Math.floor(scrolled() / (ROW * o.size)), d = next - off;
+    if (!d) return;
+    if (d > 0) glow.copyWithin(0, d * cols); else glow.copyWithin(-d * cols, 0);
+    off = next;
+  }
+
   // one 1/60 s step: each hexagon eases towards the light, and fades more slowly than it wakes
   function step() {
     mouse.x += (mouse.tx - mouse.x) * .09; mouse.y += (mouse.ty - mouse.y) * .09;
     mouse.on += (mouse.to - mouse.on) * .04;
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-      const n = j * cols + i, row = j - oy;
-      const x = W / 2 + (i - ox + (row & 1 ? .5 : 0)) * o.size, y = H / 2 + row * ROW * o.size;
+      const n = j * cols + i, row = j - oy + off;
+      const x = W / 2 + (i - ox + (row & 1 ? .5 : 0)) * o.size, y = H / 2 + row * ROW * o.size - scrolled();
       const d = Math.hypot(x - mouse.x, y - mouse.y) / (o.size * o.reach);
       const want = Math.min(1, Math.exp(-d * d * 1.4) * mouse.on * o.strength);
       glow[n] += (want - glow[n]) * (want > glow[n] ? .06 : .018);
@@ -179,6 +189,8 @@ function HexBackground(options) {
   }
 
   function draw() {
+    follow();
+    gl.uniform1f(u.scroll, scrolled() * dpr); gl.uniform1f(u.shift, off);
     for (let n = 0; n < glow.length; n++) {
       texels[n * 4] = Math.round(glow[n] * 255); texels[n * 4 + 3] = 255;
     }
@@ -197,10 +209,12 @@ function HexBackground(options) {
     if (dead || !u || !visible || document.hidden) return;
     const dt = Math.min((now - (last || now)) / 1000, .1); last = now;
     if (!still.matches) clock += dt * o.speed * .35;
+    follow();
     for (debt += dt; debt >= 1 / 60; debt -= 1 / 60) step();
     draw();
     frame = requestAnimationFrame(loop);
   }
+  function redraw() { if (u && glow) draw(); }      // repaint in the same frame as the scroll
   function wake() { if (!frame && !dead) { last = 0; frame = requestAnimationFrame(loop); } }
 
   function place(e) {
@@ -215,7 +229,7 @@ function HexBackground(options) {
   function restored() { setup(); resize(); wake(); }
 
   const events = [[window, "pointermove", place], [window, "pointerdown", place], [window, "pointerup", up],
-    [window, "pointercancel", leave], [document.documentElement, "mouseleave", leave], [window, "blur", leave],
+    [window, "pointercancel", leave], [window, "scroll", redraw], [document.documentElement, "mouseleave", leave], [window, "blur", leave],
     [document, "visibilitychange", wake], [canvas, "webglcontextlost", lost], [canvas, "webglcontextrestored", restored]];
   let sizes, seen;
   if (gl) {
