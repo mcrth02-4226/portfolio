@@ -319,3 +319,26 @@ html[data-bg="plain"] body::before{opacity:1;background-image:url("data:image/sv
   .about .me img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 16%,#000 62%,transparent);
     mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 16%,#000 62%,transparent)}
 }
+
+/* ================= Home: one full-screen photo until the video is ready ================= */
+html:not(.with-video) .split{grid-template-columns:1fr}
+html:not(.with-video) .split .tile[data-label="Video"]{display:none}
+html:not(.with-video) .split .full{height:100svh}
+html:not(.with-video) .split .full>img{object-position:30% center}
+html:not(.with-video) .split .tile::after{display:none}
+html:not(.with-video) .split .tile .cap{opacity:1}
+html:not(.with-video) .split .tile img:hover{transform:none}
+@media(max-width:700px){html:not(.with-video) .split .full{height:calc(100svh - 54px)}}
+
+/* ================= About: heading, name, text, button ================= */
+.about{align-items:center;padding-top:4rem}
+.about .small.bio{font-size:clamp(1rem,1.3vw,1.3rem);line-height:1.55;max-width:none;padding:0 0 0 clamp(0px,5vw,7rem)}
+.about .bio>*{max-width:30em}
+.about .bio p{text-wrap:pretty;margin:0 0 1em}
+.about .bio h2{font-size:clamp(2.2rem,4.6vw,4.2rem);font-weight:500;letter-spacing:-.025em;line-height:1.05;margin:0 0 .5em;color:#fff;scroll-margin-top:6rem}
+.about .bio .who{font-size:.85em;font-weight:600}
+.about .bio strong{font-weight:600}
+.about .bio .pill{display:inline-block;margin-top:1rem;background:#fff;color:#000;border-color:#fff;font-weight:600;padding:.85rem 2.4rem;text-shadow:none}
+.about .bio .pill:hover{background:#c9c9cc;border-color:#c9c9cc}
+@media(max-width:700px){.about{padding-top:2rem}.about .small.bio{padding:0 var(--pad)}}
+html:not(.with-video) .split .tile .cap{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.6)}

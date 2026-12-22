@@ -4,6 +4,7 @@
    3. a hard stop at the very top of the page (the bottom still bounces)
    4. the "Available for events" line on the home page */
 
+var SHOW_VIDEO_ON_HOME = false;    // set to true when the video section is ready; until then only you see it, in preview mode
 var AVAILABLE_FOR_WORK = true;     // set to false and the home page stops saying "Available for events."
 
 (function () {
@@ -58,12 +59,19 @@ var AVAILABLE_FOR_WORK = true;     // set to false and the home page stops sayin
   if (!AVAILABLE_FOR_WORK) [].forEach.call(document.querySelectorAll(".avail"), function (el) { el.remove(); });
 })();
 
+// ---------- home: one full-screen photo, or Video + Photo side by side ----------
+(function () {
+  var preview = false;
+  try { preview = sessionStorage.getItem("ot-preview") === "on"; } catch (e) { preview = !!document.querySelector(".previewbadge"); }
+  if (SHOW_VIDEO_ON_HOME || preview) document.documentElement.classList.add("with-video");
+})();
+
 // ---------- things slide up softly as they come into view ----------
 (function () {
   var root = document.documentElement;
   if (!window.IntersectionObserver) return;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches && !root.classList.contains("force-motion")) return;
-  var SEL = "main h1, main h2, main p, .cap, .photos img, .tile img, .me img, .cta > *, .soon > *, .credits > *, footer p, footer a";
+  var SEL = "main h1, main h2, main p, .cap, .photos img, .tile img, .me img, .cta > *, .bio .pill, .soon > *, .credits > *, footer p, footer a";
   var io = new IntersectionObserver(function (entries) {
     var n = 0;
     entries.forEach(function (en) {
