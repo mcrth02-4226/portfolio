@@ -71,7 +71,7 @@ var AVAILABLE_FOR_WORK = true;     // set to false and the home page stops sayin
   var root = document.documentElement;
   if (!window.IntersectionObserver) return;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches && !root.classList.contains("force-motion")) return;
-  var SEL = "main h1, main h2, main p, .cap, .photos img, .tile img, .me img, .cta > *, .bio .pill, .soon > *, .credits > *, footer p, footer a";
+  var SEL = "main h1, main h2, main p, .cap, .tile img, .me img, .cta > *, .bio .pill, .soon > *, .credits > *, footer p, footer a";
   var io = new IntersectionObserver(function (entries) {
     var n = 0;
     entries.forEach(function (en) {
@@ -92,6 +92,32 @@ var AVAILABLE_FOR_WORK = true;     // set to false and the home page stops sayin
       io.observe(el);
     });
   }
+  // photo grids: a whole row rises together, once every picture in it has loaded
+  root.classList.add("rows");
+  var waiting = new WeakMap(), queued = false;
+  function showRows() {
+    queued = false;
+    [].forEach.call(document.querySelectorAll(".photos"), function (grid) {
+      var rows = {};
+      [].forEach.call(grid.children, function (el) {
+        if (el.matches("img:not(.shown), .ph:not(.missing)")) (rows[el.offsetTop] = rows[el.offsetTop] || []).push(el);
+      });
+      Object.keys(rows).forEach(function (k) {
+        var row = rows[k], r = row[0].getBoundingClientRect();
+        if (r.top > window.innerHeight || r.bottom < 0) return;
+        var since = waiting.get(row[0]) || Date.now(); waiting.set(row[0], since);
+        var ready = row.every(function (el) { return el.tagName === "IMG" && el.complete; });
+        if (!ready && Date.now() - since < 2500) { setTimeout(queue, 150); return; }
+        row.forEach(function (el) { if (el.tagName === "IMG") el.classList.add("shown"); });
+      });
+    });
+  }
+  function queue() { if (!queued) { queued = true; requestAnimationFrame(showRows); } }
+  ["scroll", "resize", "load"].forEach(function (t) { window.addEventListener(t, queue, { passive: true }); });
+  document.addEventListener("load", queue, true);          // each picture as it arrives
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
+  queue();
+
   scan();
   new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });   // photos arrive as they load
 })();
