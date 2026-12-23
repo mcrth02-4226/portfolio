@@ -40,6 +40,7 @@
     var v = document.createElement('video'), note = document.createElement('span');
     v.setAttribute('playsinline', '');
     v.controls = true;
+    v.setAttribute('controlslist', 'nodownload');          // no "Download" in the player's menu
     v.poster = cover || root + 'images/' + name + '.jpg';
     v.setAttribute('aria-label', title);
     note.className = 'filmnote';
@@ -117,6 +118,12 @@
     if (history.state && history.state.film) history.back();
   }
 
+  // no right-click or long-press menu on films and their covers, so no "Save video" / "Save link"
+  document.addEventListener('contextmenu', function (e) {
+    var t = e.target;
+    if (t.closest && (t.closest('a[data-film]') || t.tagName === 'VIDEO')) e.preventDefault();
+  });
+
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[data-film]');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
@@ -131,6 +138,8 @@
     var stage = document.createElement('div'), pic = a.querySelector('img');
     stage.className = 'shot';
     a.replaceWith(stage);
-    play(stage, name, title, a.getAttribute('data-small'), pic && pic.getAttribute('src')).video.focus({ preventScroll: true });
+    var film = play(stage, name, title, a.getAttribute('data-small'), pic && pic.getAttribute('src')).video;
+    film.loop = true;                                       // films on the Video page start over until paused
+    film.focus({ preventScroll: true });
   });
 })();
