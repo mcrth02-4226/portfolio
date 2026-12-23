@@ -86,6 +86,7 @@ var AVAILABLE_FOR_WORK = true;     // set to false and the home page stops sayin
   function showRows() {
     queued = false;
     [].forEach.call(document.querySelectorAll(".photos"), function (grid) {
+      if (!grid.getClientRects().length) return;            // "More photos" that nobody has opened yet
       var rows = {};
       [].forEach.call(grid.children, function (el) {
         if (el.matches("img:not(.shown), .ph:not(.missing)")) (rows[el.offsetTop] = rows[el.offsetTop] || []).push(el);
@@ -108,4 +109,20 @@ var AVAILABLE_FOR_WORK = true;     // set to false and the home page stops sayin
 
   scan();
   new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });   // photos arrive as they load
+})();
+
+// ---------- "More photos": the button under an event shows or hides the photos named in its aria-controls ----------
+(function () {
+  [].forEach.call(document.querySelectorAll(".morebtn"), function (btn) {
+    var box = document.getElementById(btn.getAttribute("aria-controls")), more = btn.textContent, less = btn.getAttribute("data-less");
+    if (!box) { btn.remove(); return; }
+    btn.addEventListener("click", function () {
+      var open = box.hidden;
+      box.hidden = !open;
+      btn.setAttribute("aria-expanded", open);
+      btn.textContent = open ? less : more;
+      if (open && window.track) window.track("more_photos", { event: box.id });
+      window.dispatchEvent(new Event("resize"));           // the page got longer or shorter: let the other scripts measure again
+    });
+  });
 })();

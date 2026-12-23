@@ -182,12 +182,12 @@
   // is the small copy (images/small) sharp enough for the size this photo is shown at?
   function smallFits(el, name) {
     if (!window.OT_SMALL || !window.OT_SMALL[name]) return false;
-    if (el.classList.contains('wide')) return window.innerWidth <= 700;       // same rule as the preload line in photo.html
+    if (el.classList.contains('wide') || name === 'photography') return window.innerWidth <= 700;       // same rule as the preload lines in photo.html and index.html
     return el.clientWidth > 0 && el.clientWidth * (window.devicePixelRatio || 1) <= 770;
   }
   // the photo may have been replaced since the small copy was made: then switch to the new one
   function checkFresh(img, name, big) {
-    if (!window.fetch) return;
+    if (!window.fetch || window.OT_SMALL[name] === 'same-upload') return;
     var go = function () {
       fetch(big, { method: 'HEAD' }).then(function (r) {
         var tag = (r.headers.get('etag') || '').replace(/^W\//, '').replace(/"/g, '');

@@ -24,11 +24,13 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" href="/images/icon-512.png" sizes="512x512">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=40">
+<link rel="stylesheet" href="style.css?v=41">
 <style>
 body{background:#000}
 @media(min-width:701px){header::before{display:none}}      /* nothing bright passes under the menu here */
 main{min-height:100svh;display:grid;place-items:center;padding:6rem var(--pad) 4rem}
+/* form open: the email stays at the top with room above it, so the menu never covers it or the flowers */
+@media(min-width:701px){main:has(#briefbox[open]){padding-top:clamp(9.5rem,19vh,12rem);place-items:start center}main:has(#briefbox[open]) .credits{gap:1.1rem}}
 .credits{width:100%;max-width:60rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1.6rem}
 
 .eyebrow{font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
@@ -99,9 +101,9 @@ main{min-height:100svh;display:grid;place-items:center;padding:6rem var(--pad) 4
 .briefbox summary{background:#fff;color:#000;border-color:#fff;font-weight:600;padding:.62rem 1.5rem;font-size:.85rem}
 .briefbox summary:hover{background:#c9c9cc;border-color:#c9c9cc;color:#000}
 </style>
-<script src="site.js?v=18" defer></script>
+<script src="site.js?v=19" defer></script>
 <script src="film.js?v=2" defer></script>
-<script src="extras.js?v=6" defer></script>
+<script src="extras.js?v=7" defer></script>
 <script src="analytics.js?v=13" defer></script>
 <script src="garden.js?v=3" defer></script>
 </head>
@@ -236,9 +238,12 @@ main{min-height:100svh;display:grid;place-items:center;padding:6rem var(--pad) 4
   box.addEventListener('toggle', function () {
     if (!box.open) return;
     if (window.track) window.track('brief_open');
-    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]motion=on\b/.test(location.search);
-    setTimeout(function () { box.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); }, 60);
+    // no jump down the page: the email (and its flowers) stay in view, the form opens underneath
   });
+  // once the open form is scrolled, a dark fade behind the menu keeps the two apart
+  function fade() { document.body.classList.toggle('form-scrolled', box.open && window.scrollY > 24); }
+  window.addEventListener('scroll', fade, { passive: true });
+  box.addEventListener('toggle', fade);
   form.addEventListener('input', refresh);
   form.addEventListener('change', refresh);
   refresh();

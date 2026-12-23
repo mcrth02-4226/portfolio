@@ -75,7 +75,7 @@
   }
 
   function open(el) {
-    var all = Array.prototype.slice.call(document.querySelectorAll(SEL + ', .photos .ph[data-slot]:not(.missing)'));   // includes photos not loaded yet
+    var all = Array.prototype.filter.call(document.querySelectorAll(SEL + ', .photos .ph[data-slot]:not(.missing)'), function (e) { return e.getClientRects().length; });   // includes photos not loaded yet, not the ones behind a closed "More photos"
     list = all.map(function (e) { return { name: nameOf(e), src: e.getAttribute('src'), full: e.getAttribute('data-full'), title: titleOf(e), alt: e.getAttribute('alt') }; });
     opener = el;
     box.showModal();

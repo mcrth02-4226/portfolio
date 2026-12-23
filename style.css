@@ -407,5 +407,66 @@ main:has(.about)+footer{padding:1.25rem var(--pad);align-items:center}
   .about .me>img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:50% 25%}
 }
 
-/* ================= Contact page: once the form is open, a solid fade behind the menu so nothing collides with it ================= */
-body:has(#briefbox[open]) header::before{display:block;height:7.5rem;background:linear-gradient(180deg,#0b0b0c 0%,#0b0b0c 50%,rgba(11,11,12,0) 100%)}
+/* ================= Event captions: "Watch the film" and the small "More photos" button ================= */
+.evcap .morebtn{display:inline-block;margin-left:.9rem;padding:.3rem .85rem;border:1px solid #555;border-radius:999px;background:none;color:#ddd;font:inherit;font-size:.82rem;line-height:1.4;cursor:pointer;transition:border-color .3s ease,color .3s ease}
+.evcap .morebtn:hover,.evcap .morebtn:focus-visible,.evcap .morebtn[aria-expanded="true"]{border-color:#fff;color:#fff}
+.photos.more{margin-top:1rem}
+.photos.more .wide.half{aspect-ratio:2/1}
+.photos.more[hidden]{display:none}
+
+/* ================= Film player (player.js): covers, then thin controls that fade away while it plays ================= */
+.films .shot,.filmbox .stage{border-radius:10px;isolation:isolate}
+.films a.shot img{transition:transform 1.2s cubic-bezier(.22,.61,.36,1),opacity .4s ease}
+/* covers: the title in the site's own lettering on the picture, a solid play button in the corner that opens up to "Play" */
+.films{width:min(100%,68rem);gap:2rem 1.25rem}
+.films a.shot::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 26%),linear-gradient(0deg,rgba(0,0,0,.86),rgba(0,0,0,.5) 26%,transparent 62%);pointer-events:none}
+.films .ttl{position:absolute;left:clamp(16px,4.2%,24px);right:96px;bottom:clamp(14px,4%,22px);z-index:2;font-family:"Fifties Movies","Helvetica Neue",Helvetica,Arial,sans-serif;font-synthesis:none;
+  font-size:clamp(1.75rem,3.1vw,2.9rem);line-height:1;letter-spacing:.01em;color:#fff;text-wrap:balance;text-shadow:0 2px 18px rgba(0,0,0,.45);transition:transform .6s cubic-bezier(.22,.61,.36,1)}
+.films .len{position:absolute;right:14px;top:12px;z-index:2;padding:.2rem .55rem;border-radius:999px;background:rgba(11,11,12,.55);font-size:.75rem;color:#fff;font-variant-numeric:tabular-nums}
+.films .play{left:auto;top:auto;right:clamp(14px,3.6%,20px);bottom:clamp(14px,3.6%,20px);width:56px;height:56px;margin:0;border:0;border-radius:28px;z-index:2;overflow:hidden;background:#fff;transition:width .45s cubic-bezier(.22,.61,.36,1)}
+.films .play::after{left:auto;right:19px;top:18px;border-left:16px solid #0b0b0c;border-top:10px solid transparent;border-bottom:10px solid transparent}
+.films .play::before{content:"Play";position:absolute;right:46px;top:0;line-height:56px;font-size:1rem;font-weight:600;color:#0b0b0c;opacity:0;transition:opacity .25s ease}
+@media(hover:hover){
+  .films a.shot:hover img{opacity:1;transform:scale(1.035)}
+  .films a.shot:hover .play{width:104px;transform:none}
+  .films a.shot:hover .play::before{opacity:1}
+  .films a.shot:hover .ttl{transform:translateY(-4px)}
+}
+.films a.shot:focus-visible .play{width:104px;transform:none}
+.films a.shot:focus-visible .play::before{opacity:1}
+/* the name moves down to the caption only while its film is open */
+.filmcard:has(a.shot) .evcap b{display:none}
+.filmcard .evcap{display:block}
+.filmcard .evcap b{font-size:inherit}
+.filmcard .evcap b::after{content:" \00B7  ";color:var(--muted)}
+.fp-big{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border:0;border-radius:50%;z-index:2;background:#fff;color:#0b0b0c;transition:transform .3s ease}
+.fp-big:hover{transform:scale(1.06)}
+.fp{--fp:16px}
+.fp video{cursor:pointer}
+.fp-big{display:grid;place-items:center;padding:0;cursor:pointer}
+.fp-big[hidden]{display:none}
+.fp-big svg{width:30px;height:30px}
+.fp-bar{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;gap:2px;padding:44px 8px 6px;color:#fff;
+  background:linear-gradient(transparent,rgba(0,0,0,.62));transition:opacity .35s ease}
+.fp-bar button{flex:none;width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer;opacity:.9;transition:opacity .2s ease,background .2s ease}
+.fp-bar button:hover{opacity:1;background:rgba(255,255,255,.14)}
+.fp-bar button:focus-visible,.fp-seek:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.fp-bar svg{width:21px;height:21px;display:block}
+.fp-time{flex:none;margin:0 6px 0 10px;font-size:.78rem;font-variant-numeric:tabular-nums;white-space:nowrap;color:#ededee}
+.fp-seek{flex:1 1 0;min-width:0;height:40px;margin:0 0 0 6px;padding:0;-webkit-appearance:none;appearance:none;background:none;cursor:pointer;touch-action:none;border-radius:6px}
+.fp-seek::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(#fff,#fff) 0/var(--p,0%) 100% no-repeat,rgba(255,255,255,.3)}
+.fp-seek::-moz-range-track{height:3px;border-radius:3px;background:linear-gradient(#fff,#fff) 0/var(--p,0%) 100% no-repeat,rgba(255,255,255,.3)}
+.fp-seek::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-5px;border-radius:50%;background:#fff;border:0;transform:scale(0);transition:transform .2s ease}
+.fp-seek::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff;border:0;transform:scale(0);transition:transform .2s ease}
+.fp-seek:hover::-webkit-slider-thumb,.fp-seek:active::-webkit-slider-thumb,.fp-seek:focus-visible::-webkit-slider-thumb{transform:none}
+.fp-seek:hover::-moz-range-thumb,.fp-seek:active::-moz-range-thumb,.fp-seek:focus-visible::-moz-range-thumb{transform:none}
+@media(hover:none){.fp-seek::-webkit-slider-thumb{transform:none}.fp-seek::-moz-range-thumb{transform:none}}
+.fp-idle .fp-bar{opacity:0;pointer-events:none}
+.fp-idle video{cursor:none}
+.fp:fullscreen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0}
+.fp:-webkit-full-screen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0}
+.fp:fullscreen .fp-bar{padding:60px 20px 16px}
+@media(prefers-reduced-motion:reduce){html:not(.force-motion) .films a.shot img,html:not(.force-motion) .films .play,html:not(.force-motion) .films .play::before,html:not(.force-motion) .films .ttl,html:not(.force-motion) .fp-big,html:not(.force-motion) .fp-bar{transition:none}html:not(.force-motion) .films a.shot:hover img,html:not(.force-motion) .films a.shot:hover .ttl{transform:none}}
+
+/* ================= Contact page: the menu gets a dark fade behind it only once the open form is scrolled, so it never covers the email or the flowers ================= */
+body.form-scrolled header::before{display:block;height:7.5rem;background:linear-gradient(180deg,#0b0b0c 0%,#0b0b0c 50%,rgba(11,11,12,0) 100%)}
