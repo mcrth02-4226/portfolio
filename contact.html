@@ -24,7 +24,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" href="/images/icon-512.png" sizes="512x512">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=41">
+<link rel="stylesheet" href="style.css?v=43">
 <style>
 body{background:#000}
 @media(min-width:701px){header::before{display:none}}      /* nothing bright passes under the menu here */
@@ -36,7 +36,7 @@ main{min-height:100svh;display:grid;place-items:center;padding:6rem var(--pad) 4
 .eyebrow{font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
 
 /* The email is the page. On hover a line draws underneath it. */
-.mail{font-family:"Fifties Movies","Helvetica Neue",Helvetica,Arial,sans-serif;font-synthesis:none;font-size:clamp(1.5rem,6.2vw,4.4rem);font-weight:400;letter-spacing:.01em;line-height:1.15;color:#fff;
+.mail{font-family:"Fifties Movies","Helvetica Neue",Helvetica,Arial,sans-serif;font-synthesis:none;font-size:clamp(1.1rem,6.2vw,4.4rem);font-weight:400;letter-spacing:.01em;line-height:1.15;color:#fff;
   overflow-wrap:anywhere;padding-bottom:.18em;
   background:linear-gradient(#fff,#fff) 0 100%/0 1px no-repeat;transition:background-size .5s ease}
 .mail:hover,.mail:focus-visible{background-size:100% 1px;color:#fff}
@@ -103,7 +103,7 @@ main{min-height:100svh;display:grid;place-items:center;padding:6rem var(--pad) 4
 </style>
 <script src="site.js?v=19" defer></script>
 <script src="film.js?v=2" defer></script>
-<script src="extras.js?v=7" defer></script>
+<script src="extras.js?v=8" defer></script>
 <script src="analytics.js?v=13" defer></script>
 <script src="garden.js?v=3" defer></script>
 </head>
@@ -270,6 +270,10 @@ main{min-height:100svh;display:grid;place-items:center;padding:6rem var(--pad) 4
   var want = m && map[m[1]], box = document.getElementById('briefbox'), form = document.getElementById('brief');
   if (!want || !box || !form) return;
   [].forEach.call(form.querySelectorAll('.chips input'), function (i) { if (i.value === want) i.checked = true; });
+  // ...&like=red-bull|tavastia|rap-battle (from "Book something like this") writes which event they liked
+  var likes = { 'red-bull': 'Red Bull Dance Your Style', 'tavastia': 'the concert at Tavastia', 'rap-battle': 'the Kallion lukio Rap Battle' };
+  var l = /[?&]like=([a-z-]+)/.exec(location.search), more = document.getElementById('b-more');
+  if (l && Object.prototype.hasOwnProperty.call(likes, l[1]) && !more.value) more.value = 'Something like ' + likes[l[1]] + '.';
   form.dispatchEvent(new Event('change', { bubbles: true }));
   box.open = true;
 })();

@@ -229,6 +229,14 @@
     if (t.closest && (t.closest('a[data-film]') || t.tagName === 'VIDEO')) e.preventDefault();
   });
 
+  var openFilm = null;                                      // the film that is open on the Video page
+  function backToCover() {
+    if (!openFilm) return;
+    openFilm.film.stop();
+    openFilm.stage.replaceWith(openFilm.cover);
+    openFilm = null;
+  }
+
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[data-film]');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
@@ -240,10 +248,12 @@
       return;
     }
     e.preventDefault();
+    backToCover();                                          // only one film at a time: the last one shows its cover again
     var stage = document.createElement('div'), pic = a.querySelector('img');
     stage.className = 'shot';
     a.replaceWith(stage);
     var film = play(stage, name, title, a.getAttribute('data-small'), pic && pic.getAttribute('src'));
+    openFilm = { film: film, stage: stage, cover: a };
     film.video.loop = true;                                 // films on the Video page start over until paused
     film.ui.focus();
   });

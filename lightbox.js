@@ -44,9 +44,14 @@
     while (g && (g = g.previousElementSibling)) if (g.matches('h2.label')) return g.textContent;
     return '';
   }
+  function wholeOf(name) {                             // listed in small.js, so the browser never has to guess (or remember an old "not found")
+    var v = window.OT_FULL && window.OT_FULL[name];
+    return v ? (document.documentElement.getAttribute('data-root') || '') + 'images/' + name + '-full.webp?v=' + v : null;
+  }
   function warm(k) {                                   // the photos next door, so the arrows feel instant
     var it = list[(k + list.length) % list.length];
-    if (it && (it.full || it.src)) new Image().src = it.full || it.src;
+    var url = it && (wholeOf(it.name) || it.full || it.src);
+    if (url) new Image().src = url;
   }
 
   function show(k) {
@@ -63,13 +68,22 @@
     var done = false;
     function put(url) { if (url && mine === token) big.src = url; }
     function preview() { if (!done) findFile(base, ['webp', 'jpg', 'jpeg', 'png', 'JPG', 'JPEG'], function (u) { if (!done) put(u); }); }
-    if (item.src) big.src = item.src; else preview();   // the preview shows at once
-    if (item.full && item.full !== item.src) {          // the page used a small copy: bring in the full photo
+    var whole = wholeOf(item.name);
+    if (whole) {                                        // an uncropped version: open that one straight away, never the crop first
+      done = true;
+      put(whole);
+      var test = new Image();
+      test.onerror = function () { put(item.full || item.src || base + '.webp'); };      // it cannot be loaded: the normal photo is better than nothing
+      test.src = whole;
+    }
+    else if (item.src) big.src = item.src; else preview();   // the preview shows at once
+    if (!whole && item.full && item.full !== item.src) {          // the page used a small copy: bring in the full photo
       var im = new Image();
       im.onload = function () { if (!done) put(item.full); };
       im.src = item.full;
     }
     setTimeout(function () { if (mine === token) { warm(i + 1); warm(i - 1); } }, 350);
+    if (whole) return;
     if (full[base] !== undefined) { if (full[base]) { done = true; put(full[base]); } return; }
     findFile(base + '-full', ['webp', 'jpg'], function (u) { full[base] = u; if (u) { done = true; put(u); } });
   }
@@ -100,6 +114,9 @@
   });
 
   document.addEventListener('click', function (e) { if (e.target.matches(SEL)) open(e.target); });
+  ['pointerover', 'touchstart'].forEach(function (t) {  // about to be opened: fetch the whole photo already
+    document.addEventListener(t, function (e) { var u = e.target.matches && e.target.matches(SEL) && wholeOf(nameOf(e.target)); if (u) new Image().src = u; }, { passive: true });
+  });
   document.addEventListener('keydown', function (e) {
     if (box.open) {
       if (e.key === 'ArrowLeft') show(i - 1);

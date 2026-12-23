@@ -117,8 +117,9 @@ var AVAILABLE_FOR_WORK = true;     // set to false and the home page stops sayin
     var box = document.getElementById(btn.getAttribute("aria-controls")), more = btn.textContent, less = btn.getAttribute("data-less");
     if (!box) { btn.remove(); return; }
     btn.addEventListener("click", function () {
-      var open = box.hidden;
-      box.hidden = !open;
+      var open = box.hidden, before = btn.getBoundingClientRect().top;
+      box.hidden = !open;                                  // the event's name and buttons always stay under its last photo
+      if (!open) window.scrollTo({ top: window.scrollY + btn.getBoundingClientRect().top - before, behavior: "instant" });    // closing: the button stays under the cursor
       btn.setAttribute("aria-expanded", open);
       btn.textContent = open ? less : more;
       if (open && window.track) window.track("more_photos", { event: box.id });

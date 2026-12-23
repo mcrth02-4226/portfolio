@@ -35,3 +35,7 @@ window.OT_SMALL = {
  "portrait-5": "021ea3255ef4ae30986d39d16bbe1b83",
  "portrait-6": "6186aec4fe7977dfa16b48c91067b0f6"
 };
+
+/* Photos that open as a different, uncropped picture: images/NAME-full.webp. Upload the file, then add its name here.
+   Change the number when you replace the file, so nobody sees an old copy. */
+window.OT_FULL = { "event-1-photo-3": 2 };

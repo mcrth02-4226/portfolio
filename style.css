@@ -408,9 +408,11 @@ main:has(.about)+footer{padding:1.25rem var(--pad);align-items:center}
 }
 
 /* ================= Event captions: "Watch the film" and the small "More photos" button ================= */
+.event .cap.has-cta>a{flex:none;white-space:nowrap}
 .evcap .morebtn{display:inline-block;margin-left:.9rem;padding:.3rem .85rem;border:1px solid #555;border-radius:999px;background:none;color:#ddd;font:inherit;font-size:.82rem;line-height:1.4;cursor:pointer;transition:border-color .3s ease,color .3s ease}
 .evcap .morebtn:hover,.evcap .morebtn:focus-visible,.evcap .morebtn[aria-expanded="true"]{border-color:#fff;color:#fff}
-.photos.more{margin-top:1rem}
+.photos.more{margin-top:2px}
+.event{overflow-anchor:none}      /* the extra photos open right where the text was */
 .photos.more .wide.half{aspect-ratio:2/1}
 .photos.more[hidden]{display:none}
 
@@ -434,6 +436,9 @@ main:has(.about)+footer{padding:1.25rem var(--pad);align-items:center}
 }
 .films a.shot:focus-visible .play{width:104px;transform:none}
 .films a.shot:focus-visible .play::before{opacity:1}
+@media(max-width:700px){.films .ttl{font-size:clamp(1.25rem,7vw,2.6rem);right:84px}}
+@media(max-width:360px){.films .play{width:46px;height:46px}.films .play::after{right:15px;top:14px;border-left-width:14px;border-top-width:9px;border-bottom-width:9px}.films .ttl{right:70px}}
+.filmpage{min-height:0;padding-bottom:1rem}
 /* the name moves down to the caption only while its film is open */
 .filmcard:has(a.shot) .evcap b{display:none}
 .filmcard .evcap{display:block}
@@ -470,3 +475,11 @@ main:has(.about)+footer{padding:1.25rem var(--pad);align-items:center}
 
 /* ================= Contact page: the menu gets a dark fade behind it only once the open form is scrolled, so it never covers the email or the flowers ================= */
 body.form-scrolled header::before{display:block;height:7.5rem;background:linear-gradient(180deg,#0b0b0c 0%,#0b0b0c 50%,rgba(11,11,12,0) 100%)}
+
+/* ================= Home without video: a second, quieter button to the films, next to "See my photos" ================= */
+.filmslink{display:none}
+html:not(.with-video) .filmslink{display:block;position:absolute;left:calc(var(--pad) + 11.4rem);bottom:var(--pad);z-index:2;padding:calc(.8rem - 1px) 1.5rem;border:1px solid rgba(255,255,255,.6);border-radius:999px;
+  background:rgba(11,11,12,.38);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:1rem;font-weight:600;line-height:1.2;transition:background .3s ease,border-color .3s ease}
+html:not(.with-video) .filmslink:hover,html:not(.with-video) .filmslink:focus-visible{background:rgba(11,11,12,.7);border-color:#fff;color:#fff}
+html:not(.with-video) .filmslink{white-space:nowrap}
+@media(max-width:380px){html:not(.with-video) .filmslink{left:calc(var(--pad) + 8.9rem);padding:calc(.75rem - 1px) .85rem;font-size:.9rem}html:not(.with-video) .split .tile .cap{padding:.75rem 1.05rem}html:not(.with-video) .split .tile .cap::after{font-size:.9rem}}
